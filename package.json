@@ -4,7 +4,7 @@
   "private": true,
   "author": "Austin Passy <thefrosty@users.noreply.github.com>",
   "scripts": {
-    "eslint": "./vendor/thefrosty/wp-utilities/bin/eslint.sh"
+    "eslint": "bash ./vendor/bin/eslint.sh"
   },
   "standard": {
     "ignore": [
