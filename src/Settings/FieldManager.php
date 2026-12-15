@@ -20,6 +20,15 @@ class FieldManager
     protected static array $settings_fields = [];
 
     /**
+     * Get all SettingField objects as an array.
+     * @return SettingField[] An array of `SettingField` objects.
+     */
+    public static function getFields(): array
+    {
+        return self::$settings_fields;
+    }
+
+    /**
      * Set an array of new SettingField objects.
      * @param SettingField[] $fields An array of `SettingField` objects.
      */
@@ -37,14 +46,5 @@ class FieldManager
     public function addField(SettingField $field): void
     {
         self::$settings_fields[$field->getSectionId()][] = $field;
-    }
-
-    /**
-     * Get all SettingField objects as an array.
-     * @return SettingField[] An array of `SettingField` objects.
-     */
-    public static function getFields(): array
-    {
-        return self::$settings_fields;
     }
 }

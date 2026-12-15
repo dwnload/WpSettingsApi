@@ -101,7 +101,7 @@ class WpSettingsApi extends AbstractHookProvider
              * @param FieldManager Instance of the FieldManager object.
              * @param WpSettingsApi $this
              */
-            do_action(self::HOOK_INIT, (new SectionManager($this)), (new FieldManager()), $this);
+            do_action(self::HOOK_INIT, new SectionManager($this), new FieldManager(), $this);
         }, self::HOOK_PRIORITY);
         $this->addAction(self::HOOK_INIT, [$this, 'initMenuSlug'], 10, 3);
         if ($this->isNetworkPage()) {
@@ -131,25 +131,6 @@ class WpSettingsApi extends AbstractHookProvider
     public function isCurrentMenuSlug(string $menu_slug): bool
     {
         return $this->getPluginInfo()->getMenuSlug() === $menu_slug;
-    }
-
-    /**
-     * Add a custom action for the current WpSettingsApi based on the instance menu slug.
-     * @param SectionManager $section_manager Instance of the SectionManager object.
-     * @param FieldManager $field_manager Instance of the FieldManager object.
-     * @param WpSettingsApi $wp_settings_api
-     */
-    protected function initMenuSlug(
-        SectionManager $section_manager,
-        FieldManager $field_manager,
-        WpSettingsApi $wp_settings_api
-    ): void {
-        do_action(
-            sprintf(self::HOOK_INIT_SLUG__S, $this->getPluginInfo()->getMenuSlug()),
-            $section_manager,
-            $field_manager,
-            $wp_settings_api
-        );
     }
 
     /**
@@ -192,6 +173,25 @@ class WpSettingsApi extends AbstractHookProvider
     }
 
     /**
+     * Add a custom action for the current WpSettingsApi based on the instance menu slug.
+     * @param SectionManager $section_manager Instance of the SectionManager object.
+     * @param FieldManager $field_manager Instance of the FieldManager object.
+     * @param self $wp_settings_api
+     */
+    protected function initMenuSlug(
+        SectionManager $section_manager,
+        FieldManager $field_manager,
+        self $wp_settings_api
+    ): void {
+        do_action(
+            sprintf(self::HOOK_INIT_SLUG__S, $this->getPluginInfo()->getMenuSlug()),
+            $section_manager,
+            $field_manager,
+            $wp_settings_api
+        );
+    }
+
+    /**
      * Create admin menu and sub-menu items.
      */
     protected function addAdminMenu(): void
@@ -209,7 +209,7 @@ class WpSettingsApi extends AbstractHookProvider
             add_submenu_page(self::NETWORK_PARENT_SLUG, ...$args) :
             add_options_page(...$args);
         if (is_string($hook)) {
-            $this->addAction('load-' . $hook, [(new AdminSettingsPage($this)), 'load'], 19);
+            $this->addAction('load-' . $hook, [new AdminSettingsPage($this), 'load'], 19);
         }
     }
 
@@ -274,7 +274,7 @@ class WpSettingsApi extends AbstractHookProvider
                 ];
 
                 $classObject = $field->getClassObject();
-                $getCallbackArray = static fn(): array => [(new FieldTypes()), $field->getType()];
+                $getCallbackArray = static fn(): array => [new FieldTypes(), $field->getType()];
                 $callback_array = $getCallbackArray();
                 if ($classObject !== null) {
                     $callback_array = [$classObject, $field->getType()];

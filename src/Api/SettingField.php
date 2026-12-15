@@ -33,13 +33,90 @@ class SettingField extends BaseModel
     public const string SIZE = 'size';
     public const string TYPE = 'type';
     public const string REPEATER_FIELDS = 'fields';
-    public const string FIELD_OBJECT = SettingField::class;
+    public const string FIELD_OBJECT = self::class;
 
     /**
      * The Fields description.
      * @var string|null $description
      */
     private ?string $description = null;
+
+    /**
+     * The Fields default value.
+     * @var mixed $default
+     */
+    private mixed $default = '';
+
+    /**
+     * The Fields label (description).
+     * @var string $label
+     */
+    private string $label = '';
+
+    /**
+     * The Fields name.
+     * - used internally.
+     * @var string $name
+     */
+    private string $name;
+
+    /**
+     * The Fields callback object.
+     * - if null the Field type name needs to have a method in the FieldTypes class.
+     * @var mixed $class_object
+     */
+    private mixed $class_object = null;
+
+    /**
+     * The Fields options array.
+     * - used for html array options like radios, checkboxes, etc.
+     * @var array $options
+     */
+    private array $options = [];
+
+    /**
+     * The Fields sanitize method callback.
+     * @var mixed $sanitize_callback
+     */
+    private mixed $sanitize_callback = null;
+
+    /**
+     * The Fields Section it's attached to.
+     * @var string $section_id
+     */
+    private string $section_id;
+
+    /**
+     * The Fields CSS size attribute.
+     * @var string $size
+     */
+    private string $size;
+
+    /**
+     * The Fields input type.
+     * - optional
+     * @var string $type
+     */
+    private string $type = FieldTypes::DEFAULT_TYPE;
+
+    /**
+     * Repeater fields array
+     * @var SettingField[] $fields
+     */
+    private ?array $fields = null;
+
+    /**
+     * The Fields name.
+     * @var bool $obfuscated
+     */
+    private bool $obfuscated = false;
+
+    /**
+     * The Fields attributes array.
+     * - used for additional inline attributes.
+     * @var array $attributes
+     */
+    private array $attributes = [];
 
     /**
      * Sets the Fields description.
@@ -63,12 +140,6 @@ class SettingField extends BaseModel
     }
 
     /**
-     * The Fields default value.
-     * @var mixed $default
-     */
-    private mixed $default = '';
-
-    /**
      * Sets the Fields default value.
      * @param mixed $default
      * @return self
@@ -90,12 +161,6 @@ class SettingField extends BaseModel
     }
 
     /**
-     * The Fields label (description).
-     * @var string $label
-     */
-    private string $label = '';
-
-    /**
      * Sets the Fields label (description).
      * @param string $label
      * @return self
@@ -115,13 +180,6 @@ class SettingField extends BaseModel
     {
         return $this->label;
     }
-
-    /**
-     * The Fields name.
-     * - used internally.
-     * @var string $name
-     */
-    private string $name;
 
     /**
      * Sets the Fields name.
@@ -154,13 +212,6 @@ class SettingField extends BaseModel
     }
 
     /**
-     * The Fields callback object.
-     * - if null the Field type name needs to have a method in the FieldTypes class.
-     * @var mixed $class_object
-     */
-    private mixed $class_object = null;
-
-    /**
      * Set the Fields output object.
      * @param mixed $class_object
      * @return self
@@ -180,13 +231,6 @@ class SettingField extends BaseModel
     {
         return $this->class_object;
     }
-
-    /**
-     * The Fields options array.
-     * - used for html array options like radios, checkboxes, etc.
-     * @var array $options
-     */
-    private array $options = [];
 
     /**
      * Set the Fields options array.
@@ -211,12 +255,6 @@ class SettingField extends BaseModel
     }
 
     /**
-     * The Fields sanitize method callback.
-     * @var mixed $sanitize_callback
-     */
-    private mixed $sanitize_callback = null;
-
-    /**
      * Set the Fields sanitize callback.
      * - optional
      * @param mixed $sanitize
@@ -237,12 +275,6 @@ class SettingField extends BaseModel
     {
         return $this->sanitize_callback;
     }
-
-    /**
-     * The Fields Section it's attached to.
-     * @var string $section_id
-     */
-    private string $section_id;
 
     /**
      * Set the Fields Section ID.
@@ -267,12 +299,6 @@ class SettingField extends BaseModel
     }
 
     /**
-     * The Fields CSS size attribute.
-     * @var string $size
-     */
-    private string $size;
-
-    /**
      * Set the Fields size.
      * @param string $size
      * @return self
@@ -292,13 +318,6 @@ class SettingField extends BaseModel
     {
         return $this->size ?? FieldTypes::DEFAULT_SIZE;
     }
-
-    /**
-     * The Fields input type.
-     * - optional
-     * @var string $type
-     */
-    private string $type = FieldTypes::DEFAULT_TYPE;
 
     /**
      * Set the Fields input type (defaults to 'text').
@@ -323,12 +342,6 @@ class SettingField extends BaseModel
     }
 
     /**
-     * Repeater fields array
-     * @var SettingField[] $fields
-     */
-    private ?array $fields = null;
-
-    /**
      * Set the Fields input type (defaults to 'text').
      * @param SettingField[] $fields
      * @return self
@@ -350,12 +363,6 @@ class SettingField extends BaseModel
     }
 
     /**
-     * The Fields name.
-     * @var bool $obfuscated
-     */
-    private bool $obfuscated = false;
-
-    /**
      * Set the Fields as being obfuscated.
      * @param bool $obfuscated
      * @return self
@@ -375,13 +382,6 @@ class SettingField extends BaseModel
     {
         return $this->obfuscated;
     }
-
-    /**
-     * The Fields attributes array.
-     * - used for additional inline attributes.
-     * @var array $attributes
-     */
-    private array $attributes = [];
 
     /**
      * Set the Fields attributes array.

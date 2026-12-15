@@ -29,6 +29,36 @@ class Script extends BaseModel
     protected string $handle;
 
     /**
+     * Script src URL.
+     * @var string $src
+     */
+    protected string $src;
+
+    /**
+     * Script dependencies array.
+     * @var string[] $dependencies
+     */
+    protected array $dependencies = [];
+
+    /**
+     * Script version.
+     * @var int|string $version
+     */
+    protected int|string $version;
+
+    /**
+     * Script output location.
+     * @var bool $in_footer True in footer, False in body.
+     */
+    protected bool $in_footer = true;
+
+    /**
+     * Inline Script data.
+     * @var false|string $inline_script
+     */
+    protected string|false $inline_script = false;
+
+    /**
      * Set the Script handle.
      * @param string $handle
      */
@@ -45,12 +75,6 @@ class Script extends BaseModel
     {
         return $this->handle;
     }
-
-    /**
-     * Script src URL.
-     * @var string $src
-     */
-    protected string $src;
 
     /**
      * Set the Script src URL.
@@ -71,12 +95,6 @@ class Script extends BaseModel
     }
 
     /**
-     * Script dependencies array.
-     * @var string[] $dependencies
-     */
-    protected array $dependencies = [];
-
-    /**
      * Set the Script dependencies array.
      * @param array $dependencies
      */
@@ -93,12 +111,6 @@ class Script extends BaseModel
     {
         return $this->dependencies;
     }
-
-    /**
-     * Script version.
-     * @var int|string $version
-     */
-    protected int|string $version;
 
     /**
      * Set the Script version.
@@ -120,12 +132,6 @@ class Script extends BaseModel
     }
 
     /**
-     * Script output location.
-     * @var bool $in_footer True in footer, False in body.
-     */
-    protected bool $in_footer = true;
-
-    /**
      * Set Script output location.
      * Defaults to true (output in footer).
      * @param bool $in_footer
@@ -143,12 +149,6 @@ class Script extends BaseModel
     {
         return $this->in_footer;
     }
-
-    /**
-     * Inline Script data.
-     * @var false|string $inline_script
-     */
-    protected string|false $inline_script = false;
 
     /**
      * Set the Inline Script data.

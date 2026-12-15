@@ -54,19 +54,9 @@ class PluginSettings extends BaseModel
         return $this->domain;
     }
 
-    protected function setDomain(string $domain): void
-    {
-        $this->domain = $domain;
-    }
-
     public function getFile(): string
     {
         return $this->file;
-    }
-
-    protected function setFile(string $file): void
-    {
-        $this->file = $file;
     }
 
     public function getNonce(): string
@@ -80,19 +70,9 @@ class PluginSettings extends BaseModel
         return $this->network && is_multisite();
     }
 
-    protected function setNetwork(bool $network): void
-    {
-        $this->network = $network;
-    }
-
     public function getMenuSlug(): string
     {
         return $this->menu_slug ?? $this->domain;
-    }
-
-    protected function setMenuSlug(string $slug): void
-    {
-        $this->menu_slug = $slug;
     }
 
     public function getMenuTitle(): string
@@ -100,19 +80,9 @@ class PluginSettings extends BaseModel
         return $this->menu_title;
     }
 
-    protected function setMenuTitle(string $title): void
-    {
-        $this->menu_title = $title;
-    }
-
     public function getPageTitle(): string
     {
         return $this->page_title;
-    }
-
-    protected function setPageTitle(string $title): void
-    {
-        $this->page_title = $title;
     }
 
     public function getPrefix(): string
@@ -120,14 +90,44 @@ class PluginSettings extends BaseModel
         return $this->prefix;
     }
 
-    protected function setPrefix(string $prefix): void
-    {
-        $this->prefix = $prefix;
-    }
-
     public function getVersion(): string
     {
         return $this->version;
+    }
+
+    protected function setDomain(string $domain): void
+    {
+        $this->domain = $domain;
+    }
+
+    protected function setFile(string $file): void
+    {
+        $this->file = $file;
+    }
+
+    protected function setNetwork(bool $network): void
+    {
+        $this->network = $network;
+    }
+
+    protected function setMenuSlug(string $slug): void
+    {
+        $this->menu_slug = $slug;
+    }
+
+    protected function setMenuTitle(string $title): void
+    {
+        $this->menu_title = $title;
+    }
+
+    protected function setPageTitle(string $title): void
+    {
+        $this->page_title = $title;
+    }
+
+    protected function setPrefix(string $prefix): void
+    {
+        $this->prefix = $prefix;
     }
 
     protected function setVersion(string $version): void

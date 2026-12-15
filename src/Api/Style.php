@@ -27,6 +27,30 @@ class Style extends BaseModel
     protected string $handle;
 
     /**
+     * Style src URL.
+     * @var string $src
+     */
+    protected string $src;
+
+    /**
+     * Style dependencies array.
+     * @var string[] $dependencies
+     */
+    protected array $dependencies = [];
+
+    /**
+     * Style version.
+     * @var int|string $version
+     */
+    protected int|string $version;
+
+    /**
+     * Style media type.
+     * @var string $media
+     */
+    protected string $media = 'screen';
+
+    /**
      * Set Style handle (name).
      * @param string $handle
      */
@@ -43,12 +67,6 @@ class Style extends BaseModel
     {
         return $this->handle;
     }
-
-    /**
-     * Style src URL.
-     * @var string $src
-     */
-    protected string $src;
 
     /**
      * Set Style src URL.
@@ -69,12 +87,6 @@ class Style extends BaseModel
     }
 
     /**
-     * Style dependencies array.
-     * @var string[] $dependencies
-     */
-    protected array $dependencies = [];
-
-    /**
      * Set Style dependencies array.
      * @param array $dependencies
      */
@@ -91,12 +103,6 @@ class Style extends BaseModel
     {
         return $this->dependencies;
     }
-
-    /**
-     * Style version.
-     * @var int|string $version
-     */
-    protected int|string $version;
 
     /**
      * Set Style version.
@@ -116,12 +122,6 @@ class Style extends BaseModel
         global $wp_version;
         return $this->version === '' ? $wp_version : $this->version;
     }
-
-    /**
-     * Style media type.
-     * @var string $media
-     */
-    protected string $media = 'screen';
 
     /**
      * Set Style media type.
