@@ -23,6 +23,12 @@ class SettingSection extends BaseModel
     private string $id;
 
     /**
+     * The Section title.
+     * @var string $title
+     */
+    private string $title;
+
+    /**
      * Sets the Sections ID.
      * @param string $id
      * @return self
@@ -42,12 +48,6 @@ class SettingSection extends BaseModel
     {
         return $this->id;
     }
-
-    /**
-     * The Section title.
-     * @var string $title
-     */
-    private string $title;
 
     /**
      * Sets the Section title.

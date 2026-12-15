@@ -16,14 +16,6 @@ class SectionManager
 {
 
     /**
-     * SectionManager constructor.
-     * @param WpSettingsApi $wp_settings_api
-     */
-    public function __construct(private readonly WpSettingsApi $wp_settings_api)
-    {
-    }
-
-    /**
      * Array of SettingSection objects.
      * @var array<SettingSection> $settings_sections
      */
@@ -36,30 +28,11 @@ class SectionManager
     protected static array $network_sections = [];
 
     /**
-     * Set settings sections
-     * @param SettingSection[] $sections An array of SettingSection objects.
+     * SectionManager constructor.
+     * @param WpSettingsApi $wp_settings_api
      */
-    public function setSections(array $sections): void
+    public function __construct(private readonly WpSettingsApi $wp_settings_api)
     {
-        self::$settings_sections[$this->wp_settings_api->getPluginInfo()->getMenuSlug()] = $sections;
-        foreach ($sections as $section) {
-            if ($section instanceof SettingSection) {
-                $this->registerNetworkSection($section);
-            }
-        }
-    }
-
-    /**
-     * Add a new SettingSection object.
-     * @param SettingSection $section Array of SettingSection objects.
-     * @return string The registered section ID
-     */
-    public function addSection(SettingSection $section): string
-    {
-        self::$settings_sections[$this->wp_settings_api->getPluginInfo()->getMenuSlug()][] = $section;
-        $this->registerNetworkSection($section);
-
-        return $section->getId();
     }
 
     /**
@@ -89,6 +62,33 @@ class SectionManager
     public static function isNetworkSection(string $section_id): bool
     {
         return isset(self::$network_sections[$section_id]);
+    }
+
+    /**
+     * Set settings sections
+     * @param SettingSection[] $sections An array of SettingSection objects.
+     */
+    public function setSections(array $sections): void
+    {
+        self::$settings_sections[$this->wp_settings_api->getPluginInfo()->getMenuSlug()] = $sections;
+        foreach ($sections as $section) {
+            if ($section instanceof SettingSection) {
+                $this->registerNetworkSection($section);
+            }
+        }
+    }
+
+    /**
+     * Add a new SettingSection object.
+     * @param SettingSection $section Array of SettingSection objects.
+     * @return string The registered section ID
+     */
+    public function addSection(SettingSection $section): string
+    {
+        self::$settings_sections[$this->wp_settings_api->getPluginInfo()->getMenuSlug()][] = $section;
+        $this->registerNetworkSection($section);
+
+        return $section->getId();
     }
 
     /**

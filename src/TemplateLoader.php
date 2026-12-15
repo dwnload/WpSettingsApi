@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 namespace Dwnload\WpSettingsApi;
+
 use function esc_html;
 use function ob_get_clean;
 use function ob_start;
