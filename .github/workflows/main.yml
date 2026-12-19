@@ -1,9 +1,16 @@
 name: CI Tests
 
+# A change to only Markdown or docs/ skips CI.
 on:
   push:
     branches: [ develop ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
 
 # Cancels all previous workflow runs for the same branch that have not yet completed.
 concurrency:
