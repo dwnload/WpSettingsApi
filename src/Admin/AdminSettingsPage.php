@@ -52,17 +52,17 @@ class AdminSettingsPage
     use HooksTrait;
 
     /**
-     * SRI hashes keyed by CDN asset URL.
-     * @var array<string, string> $integrity
-     */
-    private array $integrity = [];
-
-    /**
      * Bundled copy of https://github.com/kallookoo/wp-color-picker-alpha (src/ and dist/ files, unchanged).
      * To update: copy both files into src/assets/js/ and bump the version here.
      */
     public const string COLOR_PICKER_ALPHA_HANDLE = 'wp-color-picker-alpha';
     public const string COLOR_PICKER_ALPHA_VERSION = '3.0.4';
+
+    /**
+     * SRI hashes keyed by CDN asset URL.
+     * @var array<string, string> $integrity
+     */
+    private array $integrity = [];
 
     /**
      * AdminSettingsPage constructor.
@@ -200,35 +200,6 @@ class AdminSettingsPage
     }
 
     /**
-     * Field types used on this settings page (including fields inside repeaters).
-     * @return array<string, true>
-     */
-    private function getFieldTypes(): array
-    {
-        $types = [];
-        $collect = static function (array $fields) use (&$collect, &$types): void {
-            foreach ($fields as $field) {
-                if (!$field instanceof SettingField) {
-                    continue;
-                }
-                $types[$field->getType()] = true;
-                if (is_array($field->getFields())) {
-                    $collect($field->getFields());
-                }
-            }
-        };
-
-        $fields = FieldManager::getFields();
-        foreach (SectionManager::getSection($this->wp_settings_api->getPluginInfo()->getMenuSlug()) as $section) {
-            if ($section instanceof SettingSection && is_array($fields[$section->getId()] ?? null)) {
-                $collect($fields[$section->getId()]);
-            }
-        }
-
-        return $types;
-    }
-
-    /**
      * Localize PHP objects to pass to any page JS.
      */
     protected function localizeScripts(): void
@@ -325,6 +296,35 @@ class AdminSettingsPage
             $tag,
             1
         );
+    }
+
+    /**
+     * Field types used on this settings page (including fields inside repeaters).
+     * @return array<string, true>
+     */
+    private function getFieldTypes(): array
+    {
+        $types = [];
+        $collect = static function (array $fields) use (&$collect, &$types): void {
+            foreach ($fields as $field) {
+                if (!$field instanceof SettingField) {
+                    continue;
+                }
+                $types[$field->getType()] = true;
+                if (is_array($field->getFields())) {
+                    $collect($field->getFields());
+                }
+            }
+        };
+
+        $fields = FieldManager::getFields();
+        foreach (SectionManager::getSection($this->wp_settings_api->getPluginInfo()->getMenuSlug()) as $section) {
+            if ($section instanceof SettingSection && is_array($fields[$section->getId()] ?? null)) {
+                $collect($fields[$section->getId()]);
+            }
+        }
+
+        return $types;
     }
 
     /**
