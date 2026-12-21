@@ -112,8 +112,8 @@ div.notice:not(.Dwnload_WP_Settings_Api__notices > div.notice):not(.Dwnload_WP_S
     z-index: 19;
 }
 
-/* Nothing to show: no sticky notice, the "Save All" button disabled, and nothing else hooked before it. */
-.Dwnload_WP_Settings_Api__sticky:not(:has(.Dwnload_WP_Settings_Api__sticky_notice > *)):has(#Dwnload_WP_Settings_Api__save_all:disabled):not(:has(.alignright > :not(#Dwnload_WP_Settings_Api__save_all))) {
+/* Nothing to show: no sticky notice and nothing hooked into the bar's right side. */
+.Dwnload_WP_Settings_Api__sticky:not(:has(.Dwnload_WP_Settings_Api__sticky_notice > *)):not(:has(.alignright > *)) {
     display: none;
 }
 
@@ -126,7 +126,7 @@ div.notice:not(.Dwnload_WP_Settings_Api__notices > div.notice):not(.Dwnload_WP_S
     padding: 8px calc(var(--dwnload-space) * 1.5 + 20px);
 }
 
-/* The notice area takes the room left of the Save button and wraps under it on narrow screens. */
+/* The notice area takes the room left of the hooked items and wraps under them on narrow screens. */
 .Dwnload_WP_Settings_Api__sticky .wrap > .alignright {
     float: none;
     margin-left: auto;
