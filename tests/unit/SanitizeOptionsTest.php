@@ -23,7 +23,7 @@ class SanitizeOptionsTest extends TestCase
     private const string SECTION_ID = 'wp_settings_api_sanitize_test';
 
     /**
-     * Register a text field, a textarea, and a textarea with its own sanitize callback.
+     * Register a text field, a textarea, a wysiwyg field, and a textarea with its own sanitize callback.
      */
     public function setUp(): void
     {
@@ -37,6 +37,7 @@ class SanitizeOptionsTest extends TestCase
             self::SECTION_ID => [
                 $field('title', FieldTypes::FIELD_TYPE_TEXT),
                 $field('notes', FieldTypes::FIELD_TYPE_TEXTAREA),
+                $field('content', FieldTypes::FIELD_TYPE_WYSIWYG),
                 $field('custom', FieldTypes::FIELD_TYPE_TEXTAREA, [
                     SettingField::SANITIZE => static fn(mixed $value): string => 'custom:' . (string)$value,
                 ]),
@@ -53,19 +54,26 @@ class SanitizeOptionsTest extends TestCase
     }
 
     /**
-     * Textareas keep their line breaks; text fields don't; a field's own callback still wins.
+     * Textareas keep their line breaks and wysiwyg fields their post HTML; text fields keep neither; a field's
+     * own callback still wins.
      */
-    public function testTextareaKeepsLineBreaks(): void
+    public function testTextareaAndWysiwygSanitizing(): void
     {
         $method = new ReflectionMethod(WpSettingsApi::class, 'sanitizeOptionsArray');
         $options = $method->invoke(new WpSettingsApi(new PluginSettings([])), [
             'title' => "Line one\nLine <b>two</b>",
             'notes' => "Line one\nLine <b>two</b>\n\nLine four",
             'custom' => "a\nb",
+            'content' => '<p>Hi <strong>there</strong> <a href="https://example.com">link</a></p>' .
+                '<script>alert(1)</script>',
         ]);
 
         $this->assertSame('Line one Line two', $options['title']);
         $this->assertSame("Line one\nLine two\n\nLine four", $options['notes']);
         $this->assertSame("custom:a\nb", $options['custom']);
+        $this->assertSame(
+            '<p>Hi <strong>there</strong> <a href="https://example.com">link</a></p>',
+            $options['content']
+        );
     }
 }

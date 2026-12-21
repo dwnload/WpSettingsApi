@@ -52,6 +52,7 @@ use function TheFrosty\WpUtilities\getRequest;
 use function update_site_option;
 use function wp_die;
 use function wp_get_referer;
+use function wp_kses_post;
 use function wp_safe_redirect;
 use function wp_unslash;
 
@@ -479,8 +480,12 @@ class WpSettingsApi extends AbstractHookProvider
                     return $field->getSanitizeCallback();
                 }
 
-                // Textareas keep their line breaks (sanitize_text_field() would strip them).
-                return $field->getType() === FieldTypes::FIELD_TYPE_TEXTAREA ? sanitize_textarea_field(...) : false;
+                // sanitize_text_field() would strip textareas' line breaks and wysiwyg fields' HTML.
+                return match ($field->getType()) {
+                    FieldTypes::FIELD_TYPE_TEXTAREA => sanitize_textarea_field(...),
+                    FieldTypes::FIELD_TYPE_WYSIWYG => wp_kses_post(...),
+                    default => false,
+                };
             }
         }
 
