@@ -113,7 +113,8 @@ calling a method that copy doesn't have is a fatal error (seen in the field: `Pl
   `color()` and `coloralpha()` do.
 - **JavaScript**: vanilla JS in Standard style (`npm run eslint`); jQuery only to start core's `wpColorPicker`.
   `wp-color-picker-alpha.js` is third-party and kept verbatim.
-- **CHANGELOG**: add a line at the top of `# UNRELEASED` for every user-visible change.
+- **CHANGELOG**: add a line at the top of `# UNRELEASED` for every user-visible change (add that heading above the
+  latest release if it isn't there). On release, rename it to `## <version> - <YYYY-MM-DD>`.
 
 ## Commands
 

@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-# UNRELEASED
+## 4.3.0 - 2026-12-21
 
 - Bump `WpSettingsApi::VERSION` to 4.3.0 (it picks the jsDelivr tag the admin assets load from, so tag `v4.3.0` with this release).
 - Add `AGENTS.md`: how the package works, its conventions, commands, PR workflow and a log of the 4.x work.
@@ -29,6 +29,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Rewrite the media uploader without jQuery: file fields can pick any file type (only image fields are limited to images), the current file is pre-selected, labels are translatable, the preview updates and a `change` event fires after picking, and each button reuses its media modal.
 - Rewrite `admin.js` without jQuery: accessible tabs (ARIA, arrow keys), the open section in the URL hash, a remembered tab per settings page, no flash of every section on load, a `dwnload-wp-settings-api:tab` event, and fixes for text array "Remove" (it removed that row from every field) and repeater clones (they lost checkbox/radio values).
 - Restyle the settings page: CSS grid layout, WordPress design tokens and the admin color scheme accent, a sticky bar that sticks (and hides when empty), an `h1` page title, and a tab row on small screens. Remove unused CSS (including the `.section`/`.col`/`.span_*` grid).
+## 4.0.0 – 4.2.3 - 2026-11-22 to 2026-12-21
+
+These shipped across the 4.0.0–4.2.3 releases (they weren't split per release).
+
 - Show notices hooked into `SETTINGS_STICKY_ADMIN_NOTICE` (they were hidden), and lay the sticky bar out with flexbox so its notices sit beside the Save button and wrap under it on narrow screens.
 - Avoid fatal errors when another plugin bundles an older copy of this package (guard calls to 4.0-only methods).
 - Add network (multisite) settings pages: `PluginSettings::NETWORK`, `Options::getNetworkOption()`.
