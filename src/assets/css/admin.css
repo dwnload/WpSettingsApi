@@ -29,7 +29,8 @@
 }
 
 /************ NOTICES *************/
-div.notice:not(.Dwnload_WP_Settings_Api__notices > div.notice) {
+/* Hide other screens' notices here; keep the page's own (its notices box, and its sticky bar's notice area). */
+div.notice:not(.Dwnload_WP_Settings_Api__notices > div.notice):not(.Dwnload_WP_Settings_Api__sticky_notice div.notice) {
     transition: opacity 0.5s ease-in-out;
     visibility: hidden;
 }
@@ -58,46 +59,35 @@ div.notice:not(.Dwnload_WP_Settings_Api__notices > div.notice) {
 }
 
 .Dwnload_WP_Settings_Api__sticky .wrap {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
     margin: 0;
     padding: .5rem calc(.8rem + 20px);
+}
+
+/* The notice area takes the room left of the Save button and wraps under it on narrow screens. */
+.Dwnload_WP_Settings_Api__sticky .wrap > .alignright {
+    float: none;
+    margin-left: auto;
+}
+
+.Dwnload_WP_Settings_Api__sticky .wrap > br.clear {
+    display: none;
 }
 
 .Dwnload_WP_Settings_Api__sticky .wrap .alignright input:disabled {
     visibility: hidden;
 }
 
-.is-sticky > .Dwnload_WP_Settings_Api__sticky {
-    bottom: 0;
-    border-top: 1px solid #dedede;
-    box-shadow: 0 1px 0 #fcfcfc inset;
-    top: auto !important;
-}
-
 .Dwnload_WP_Settings_Api__sticky_notice {
-    display: inline-block;
+    flex: 1 1 20rem;
+    min-width: 0;
 }
 
-.Dwnload_WP_Settings_Api__sticky_notice ul.social {
-    display: none;
-    margin: .5rem 0 0 0;
-}
-
-.is-sticky .Dwnload_WP_Settings_Api__sticky_notice ul.social {
-    display: inline-block;
-}
-
-.Dwnload_WP_Settings_Api__sticky_notice ul li {
-    display: inline;
-    margin-right: 8px;
-}
-
-.Dwnload_WP_Settings_Api__sticky_notice ul li a {
-    color: #898989;
-    text-decoration: none;
-}
-
-.Dwnload_WP_Settings_Api__sticky_notice ul li a:hover {
-    text-decoration: underline;
+.Dwnload_WP_Settings_Api__sticky_notice div.notice {
+    margin: .25rem 0;
 }
 
 /****** SIDEBAR/MAIN *************/
