@@ -76,4 +76,36 @@ class SanitizeOptionsTest extends TestCase
             $options['content']
         );
     }
+
+    /**
+     * A section that isn't an array keeps its stored settings; an empty submission saves an empty section.
+     */
+    public function testNonArraySectionKeepsStoredSettings(): void
+    {
+        \update_option(self::SECTION_ID, ['title' => 'Kept']);
+        $method = new ReflectionMethod(WpSettingsApi::class, 'sanitizeOptionsArray');
+        $api = new WpSettingsApi(new PluginSettings([]));
+
+        $this->assertSame(['title' => 'Kept'], $method->invoke($api, 'a string', self::SECTION_ID));
+        $this->assertSame(['title' => 'Kept'], $method->invoke($api, '0', self::SECTION_ID));
+        $this->assertSame([], $method->invoke($api, null, self::SECTION_ID));
+        $this->assertSame([], $method->invoke($api, '', self::SECTION_ID));
+
+        \delete_option(self::SECTION_ID);
+    }
+
+    /**
+     * Numeric keys (e.g. `section[0]`) are sanitized like any other unregistered key instead of a TypeError.
+     */
+    public function testNumericKeys(): void
+    {
+        $method = new ReflectionMethod(WpSettingsApi::class, 'sanitizeOptionsArray');
+        $options = $method->invoke(
+            new WpSettingsApi(new PluginSettings([])),
+            [0 => '<b>zero</b>', 'title' => '<i>Title</i>'],
+            self::SECTION_ID
+        );
+
+        $this->assertSame([0 => 'zero', 'title' => 'Title'], $options);
+    }
 }
