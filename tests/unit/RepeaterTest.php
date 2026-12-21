@@ -102,6 +102,63 @@ class RepeaterTest extends TestCase
     }
 
     /**
+     * Saved passwords render masked; the mask saved back (also after moving rows) keeps the stored password,
+     * a new password replaces it, and stars typed into an added row are kept as typed.
+     */
+    public function testPasswordSubFieldsAreMasked(): void
+    {
+        $repeater = new SettingField([
+            SettingField::NAME => 'accounts',
+            SettingField::SECTION_ID => self::SECTION_ID,
+            SettingField::TYPE => FieldTypes::FIELD_TYPE_REPEATER,
+        ]);
+        $repeater->setFields([
+            new SettingField([
+                SettingField::NAME => 'user',
+                SettingField::SECTION_ID => self::SECTION_ID,
+                SettingField::TYPE => FieldTypes::FIELD_TYPE_TEXT,
+            ]),
+            new SettingField([
+                SettingField::NAME => 'pass',
+                SettingField::SECTION_ID => self::SECTION_ID,
+                SettingField::TYPE => FieldTypes::FIELD_TYPE_PASSWORD,
+            ]),
+        ]);
+        (new ReflectionProperty(FieldManager::class, 'settings_fields'))
+            ->setValue(null, [self::SECTION_ID => [$repeater]]);
+        \update_option(self::SECTION_ID, ['accounts' => [
+            ['user' => 'ada', 'pass' => 'hunter2secret'],
+            ['user' => 'bob', 'pass' => 'pw'],
+        ]]);
+
+        \ob_start();
+        (new FieldTypes())->repeater([SettingField::FIELD_OBJECT => $repeater]);
+        $html = (string)\ob_get_clean();
+
+        $this->assertStringNotContainsString('hunter2secret', $html);
+        $this->assertStringNotContainsString('value="pw"', $html);
+        $ada_mask = Options::obfuscate('hunter2secret');
+        $bob_mask = Options::obfuscate('pw');
+        $this->assertStringContainsString('value="' . $ada_mask . '"', $html);
+
+        $rows = Sanitize::sanitizeRepeater([
+            1 => ['user' => 'bob', 'pass' => $bob_mask],
+            0 => ['user' => 'ada', 'pass' => $ada_mask],
+            2 => ['user' => 'cy', 'pass' => '****typed'],
+        ], [], 'accounts', self::SECTION_ID);
+        $this->assertSame([
+            ['user' => 'bob', 'pass' => 'pw'],
+            ['user' => 'ada', 'pass' => 'hunter2secret'],
+            ['user' => 'cy', 'pass' => '****typed'],
+        ], $rows);
+
+        $this->assertSame(
+            [['user' => 'ada', 'pass' => 'newpass']],
+            Sanitize::sanitizeRepeater([0 => ['user' => 'ada', 'pass' => 'newpass']], [], 'accounts', self::SECTION_ID)
+        );
+    }
+
+    /**
      * A datetime-local sub-field renders as a datetime-local input (not the "isn't supported" note) and titles
      * its row.
      */
