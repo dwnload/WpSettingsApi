@@ -8,14 +8,22 @@ use Dwnload\WpSettingsApi\ActionHookName;
 use Dwnload\WpSettingsApi\Api\AssetIntegrity;
 use Dwnload\WpSettingsApi\Api\LocalizeScripts;
 use Dwnload\WpSettingsApi\Api\Script;
+use Dwnload\WpSettingsApi\Api\SettingField;
+use Dwnload\WpSettingsApi\Api\SettingSection;
 use Dwnload\WpSettingsApi\Api\Style;
+use Dwnload\WpSettingsApi\Settings\FieldManager;
+use Dwnload\WpSettingsApi\Settings\FieldTypes;
+use Dwnload\WpSettingsApi\Settings\SectionManager;
 use Dwnload\WpSettingsApi\WpSettingsApi;
 use TheFrosty\WpUtilities\Plugin\HooksTrait;
 use function apply_filters;
 use function defined;
 use function did_action;
+use function dirname;
 use function do_action;
 use function esc_attr;
+use function is_array;
+use function is_readable;
 use function is_string;
 use function preg_quote;
 use function preg_replace;
@@ -42,6 +50,13 @@ class AdminSettingsPage
 {
 
     use HooksTrait;
+
+    /**
+     * Bundled copy of https://github.com/kallookoo/wp-color-picker-alpha (src/ and dist/ files, unchanged).
+     * To update: copy both files into src/assets/js/ and bump the version here.
+     */
+    public const string COLOR_PICKER_ALPHA_HANDLE = 'wp-color-picker-alpha';
+    public const string COLOR_PICKER_ALPHA_VERSION = '3.0.4';
 
     /**
      * SRI hashes keyed by CDN asset URL.
@@ -74,8 +89,28 @@ class AdminSettingsPage
      */
     protected function adminEnqueueScripts(): void
     {
+        $field_types = $this->getFieldTypes();
+        /**
+         * Load the color picker (core's wpColorPicker with the alpha add-on) on this settings page.
+         * Defaults to true only when the page has a color or coloralpha field.
+         * @param bool $load_color_picker
+         */
+        $load_color_picker = (bool)apply_filters(
+            WpSettingsApi::FILTER_PREFIX . 'load_color_picker',
+            isset($field_types[FieldTypes::FIELD_TYPE_COLOR]) || isset($field_types[FieldTypes::FIELD_TYPE_COLOR_ALPHA])
+        );
+        /**
+         * Load the media library (wp_enqueue_media()) and the media uploader on this settings page.
+         * Defaults to true only when the page has a file or image field.
+         * @param bool $load_media
+         */
+        $load_media = (bool)apply_filters(
+            WpSettingsApi::FILTER_PREFIX . 'load_media',
+            isset($field_types[FieldTypes::FIELD_TYPE_FILE]) || isset($field_types[FieldTypes::FIELD_TYPE_IMAGE])
+        );
+
         /** WordPress Core */
-        if (!did_action('wp_enqueue_media')) {
+        if ($load_media && !did_action('wp_enqueue_media')) {
             wp_enqueue_media();
         }
 
@@ -94,12 +129,18 @@ class AdminSettingsPage
                 return $this->wp_settings_api->getPlugin()->getUrl($path);
             }
 
-            $hash = $use_integrity ? AssetIntegrity::getHash($path) : null;
             $debug = defined('SCRIPT_DEBUG') && SCRIPT_DEBUG;
-            // jsDelivr generates the .min files, so they can't be hashed locally: serve the exact file instead.
-            $file = $debug === true || $hash !== null ?
-                $path :
-                str_replace(['.css', '.js'], ['.min.css', '.min.js'], $path);
+            $min = str_replace(['.css', '.js'], ['.min.css', '.min.js'], $path);
+            // A .min file shipped in this package can be hashed; otherwise jsDelivr generates the .min file,
+            // which can't be, so with integrity on the exact (unminified) file is served instead.
+            $has_local_min = is_readable(dirname(__DIR__, 2) . '/' . $min);
+            $file = match (true) {
+                $debug === true => $path,
+                $has_local_min => $min,
+                $use_integrity => $path,
+                default => $min,
+            };
+            $hash = $use_integrity ? AssetIntegrity::getHash($file) : null;
             $src = sprintf('https://cdn.jsdelivr.net/gh/dwnload/wpSettingsApi@%s/%s', $version, $file);
             if ($hash !== null) {
                 $this->integrity[$src] = $hash;
@@ -111,29 +152,32 @@ class AdminSettingsPage
         /**
          * Scripts
          */
-        $default_scripts = [
-            new Script([
-                Script::HANDLE => 'wp-color-picker-alpha',
+        $default_scripts = [];
+        if ($load_color_picker) {
+            $default_scripts[] = new Script([
+                Script::HANDLE => self::COLOR_PICKER_ALPHA_HANDLE,
                 Script::SRC => $get_src('src/assets/js/wp-color-picker-alpha.js'),
                 Script::DEPENDENCIES => ['jquery', 'wp-color-picker'],
-                Script::VERSION => '3.0.3',
+                Script::VERSION => self::COLOR_PICKER_ALPHA_VERSION,
                 Script::IN_FOOTER => true,
-            ]),
-            new Script([
-                Script::HANDLE => WpSettingsApi::ADMIN_SCRIPT_HANDLE,
-                Script::SRC => $get_src('src/assets/js/admin.js'),
-                Script::DEPENDENCIES => ['jquery', 'wp-color-picker-alpha'],
-                Script::VERSION => $this->wp_settings_api->getPluginInfo()->getVersion(),
-                Script::IN_FOOTER => true,
-            ]),
-            new Script([
+            ]);
+        }
+        $default_scripts[] = new Script([
+            Script::HANDLE => WpSettingsApi::ADMIN_SCRIPT_HANDLE,
+            Script::SRC => $get_src('src/assets/js/admin.js'),
+            Script::DEPENDENCIES => $load_color_picker ? ['jquery', self::COLOR_PICKER_ALPHA_HANDLE] : [],
+            Script::VERSION => $this->wp_settings_api->getPluginInfo()->getVersion(),
+            Script::IN_FOOTER => true,
+        ]);
+        if ($load_media) {
+            $default_scripts[] = new Script([
                 Script::HANDLE => WpSettingsApi::ADMIN_MEDIA_HANDLE,
                 Script::SRC => $get_src('src/assets/js/wp-media-uploader.js'),
                 Script::DEPENDENCIES => ['media-views'],
                 Script::VERSION => $this->wp_settings_api->getPluginInfo()->getVersion(),
                 Script::IN_FOOTER => true,
-            ]),
-        ];
+            ]);
+        }
 
         $scripts = apply_filters(ActionHookName::ADMIN_SETTINGS_ADMIN_SCRIPTS, $default_scripts);
         $this->enqueueScripts($scripts);
@@ -145,7 +189,7 @@ class AdminSettingsPage
             new Style([
                 Style::HANDLE => WpSettingsApi::ADMIN_STYLE_HANDLE,
                 Style::SRC => $get_src('src/assets/css/admin.css'),
-                Style::DEPENDENCIES => ['wp-color-picker'],
+                Style::DEPENDENCIES => $load_color_picker ? ['wp-color-picker'] : [],
                 Style::VERSION => $this->wp_settings_api->getPluginInfo()->getVersion(),
                 Style::MEDIA => 'screen',
             ]),
@@ -252,6 +296,35 @@ class AdminSettingsPage
             $tag,
             1
         );
+    }
+
+    /**
+     * Field types used on this settings page (including fields inside repeaters).
+     * @return array<string, true>
+     */
+    private function getFieldTypes(): array
+    {
+        $types = [];
+        $collect = static function (array $fields) use (&$collect, &$types): void {
+            foreach ($fields as $field) {
+                if (!$field instanceof SettingField) {
+                    continue;
+                }
+                $types[$field->getType()] = true;
+                if (is_array($field->getFields())) {
+                    $collect($field->getFields());
+                }
+            }
+        };
+
+        $fields = FieldManager::getFields();
+        foreach (SectionManager::getSection($this->wp_settings_api->getPluginInfo()->getMenuSlug()) as $section) {
+            if ($section instanceof SettingSection && is_array($fields[$section->getId()] ?? null)) {
+                $collect($fields[$section->getId()]);
+            }
+        }
+
+        return $types;
     }
 
     /**
