@@ -369,6 +369,10 @@ div.notice:not(.Dwnload_WP_Settings_Api__notices > div.notice):not(.Dwnload_WP_S
     padding: 12px;
 }
 
+.FieldType_repeater__fields[hidden] {
+    display: none;
+}
+
 .FieldType_repeater__field {
     min-width: 0;
 }
