@@ -30,8 +30,10 @@ class Repeater
 
     /** Value an unchecked checkbox submits (its hidden input, see FieldTypes::checkbox()). */
     public const string CHECKBOX_OFF = 'off';
+
     /** Value a checked checkbox submits. */
     public const string CHECKBOX_ON = 'on';
+
     /** Field types a repeater row can hold. */
     public const array SUPPORTED_TYPES = [
         FieldTypes::FIELD_TYPE_CHECKBOX,
