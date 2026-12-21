@@ -85,6 +85,17 @@ class Options
     }
 
     /**
+     * Get the rows of a "repeater" field: a list of `['sub_field' => value, …]` arrays.
+     * @param string $option_key Settings field key name in the section option array.
+     * @param string $section_id The Section object ID the option belongs too.
+     * @return array<int, array<string, mixed>>
+     */
+    public static function getRepeaterRows(string $option_key, string $section_id): array
+    {
+        return Repeater::normalizeRows(self::getOption($option_key, $section_id, []));
+    }
+
+    /**
      * Get the plaintext value of a "secret" field.
      * Reads from the WordPress Secrets API (7.2+) when available, falling back to the option value
      * (pre-7.2, or a plaintext value not yet migrated). Returns null when there is no usable value.

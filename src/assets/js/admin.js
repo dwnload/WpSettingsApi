@@ -209,68 +209,157 @@
   }
 
   /**
-   * Reset a cloned control without losing the values checkboxes, radios and options submit.
+   * Start core's color picker (with the alpha channel add-on) on inputs under root. It's a jQuery plugin.
    *
-   * @param {HTMLElement} control
+   * @param {Element} root
    */
-  function resetControl (control) {
-    if (control.matches('input[type="checkbox"], input[type="radio"]')) {
-      control.checked = false
-    } else if (control.matches('select')) {
-      control.selectedIndex = -1
-    } else if (control.matches('input:not([type="button"]):not([type="submit"]), textarea')) {
-      control.value = ''
+  function initColorPickers (root) {
+    if (typeof jQuery !== 'undefined' && typeof jQuery.fn.wpColorPicker === 'function') {
+      jQuery(root).find('input.color-picker').wpColorPicker()
     }
   }
 
   /**
-   * Repeater fields: "Add" copies the first group, "Remove" deletes a group (never the last one).
+   * Repeater fields: add a row from the template, remove, move up/down, collapse, and keep row titles current.
+   * Rows keep their index in their input names; the order on the page is the order that's saved.
    */
   function initRepeaters () {
+    const INDEX_PLACEHOLDER = '__INDEX__'
+    const REPEATER_EVENT = 'dwnload-wp-settings-api:repeater'
+    // Sub-field types whose value titles a row (Repeater::TITLE_TYPES).
+    const TITLE_TYPES = ['text', 'email', 'url', 'number', 'date', 'datetime-local', 'textarea']
+    const titleSelector = TITLE_TYPES
+      .map((type) => '.FieldType_repeater__field--' + type + ' :is(input, textarea)')
+      .join(', ')
+
+    const announce = (repeater, action, row) => {
+      repeater.dispatchEvent(new CustomEvent(REPEATER_EVENT, { bubbles: true, detail: { action, row } }))
+    }
+
+    /**
+     * Title a row with its first filled-in text value, or the title it was rendered with.
+     *
+     * @param {Element} row
+     */
+    const updateTitle = (row) => {
+      const title = row.querySelector('.FieldType_repeater__title')
+      if (!title) {
+        return
+      }
+      if (title.dataset.fallback === undefined) {
+        title.dataset.fallback = title.textContent
+      }
+      const filled = Array.from(row.querySelectorAll(titleSelector)).find((input) => input.value.trim() !== '')
+      title.textContent = filled ? filled.value.trim() : title.dataset.fallback
+    }
+
+    /**
+     * Add a row built from the repeater's template, with the next free index.
+     *
+     * @param {Element} repeater
+     */
+    const addRow = (repeater) => {
+      const template = repeater.querySelector('template.FieldType_repeater__template')
+      const rows = repeater.querySelector('.FieldType_repeater__rows')
+      if (!template || !rows) {
+        return
+      }
+      const index = String(parseInt(repeater.dataset.nextIndex, 10) || 0)
+      repeater.dataset.nextIndex = String(Number(index) + 1)
+
+      const markup = document.createElement('template')
+      markup.innerHTML = template.innerHTML.split(INDEX_PLACEHOLDER).join(index)
+      const row = markup.content.firstElementChild
+      if (!row) {
+        return
+      }
+      rows.appendChild(row)
+      initColorPickers(row)
+
+      const first = row.querySelector('input:not([type="hidden"]), select, textarea')
+      if (first) {
+        first.focus()
+      }
+      announce(repeater, 'add', row)
+    }
+
     container.addEventListener('click', (event) => {
-      const add = event.target.closest('.FieldType_repeater [data-add]')
-      if (add) {
-        event.preventDefault()
-        const repeater = add.closest('.FieldType_repeater')
-        const items = repeater.querySelectorAll('[data-repeatable]')
-        const count = items.length
-        const clone = items[0].cloneNode(true)
-        clone.querySelectorAll('[id]').forEach((element) => {
-          element.id = element.id + '_' + count
-        })
-        clone.querySelectorAll('[name]').forEach((element) => {
-          element.name = element.name.replace(/\d/g, count)
-        })
-        clone.querySelectorAll('input, select, textarea').forEach(resetControl)
-        repeater.insertBefore(clone, add)
+      const repeater = event.target.closest('.FieldType_repeater')
+      if (!repeater) {
         return
       }
 
-      const remove = event.target.closest('.FieldType_repeater [data-remove]')
-      if (remove) {
+      if (event.target.closest('[data-add]')) {
         event.preventDefault()
-        const repeater = remove.closest('.FieldType_repeater')
-        if (repeater.querySelectorAll('[data-repeatable]').length > 1) {
-          remove.closest('[data-repeatable]').remove()
+        addRow(repeater)
+        return
+      }
+
+      const row = event.target.closest('.FieldType_repeater__row')
+      if (!row) {
+        return
+      }
+
+      const toggle = event.target.closest('.FieldType_repeater__toggle')
+      if (toggle) {
+        event.preventDefault()
+        const expanded = toggle.getAttribute('aria-expanded') !== 'false'
+        toggle.setAttribute('aria-expanded', String(!expanded))
+        const fields = row.querySelector('.FieldType_repeater__fields')
+        if (fields) {
+          fields.hidden = expanded
         }
+        return
+      }
+
+      const move = event.target.closest('[data-move]')
+      if (move) {
+        event.preventDefault()
+        const sibling = move.dataset.move === 'up' ? row.previousElementSibling : row.nextElementSibling
+        if (!sibling) {
+          return
+        }
+        if (move.dataset.move === 'up') {
+          sibling.before(row)
+        } else {
+          sibling.after(row)
+        }
+        // At the top or bottom this button is hidden; keep focus in the row.
+        const focusTarget = move.offsetParent !== null ? move : row.querySelector('.FieldType_repeater__toggle')
+        if (focusTarget) {
+          focusTarget.focus()
+        }
+        announce(repeater, 'move', row)
+        return
+      }
+
+      if (event.target.closest('[data-remove]')) {
+        event.preventDefault()
+        const next = row.nextElementSibling || row.previousElementSibling
+        row.remove()
+        const focusTarget = next
+          ? next.querySelector('.FieldType_repeater__toggle')
+          : repeater.querySelector('[data-add]')
+        if (focusTarget) {
+          focusTarget.focus()
+        }
+        announce(repeater, 'remove', row)
       }
     })
-  }
 
-  /**
-   * Core's color picker (with the alpha channel add-on) is a jQuery plugin.
-   */
-  function initColorPickers () {
-    if (typeof jQuery !== 'undefined' && typeof jQuery.fn.wpColorPicker === 'function') {
-      jQuery(container).find('input.color-picker').wpColorPicker()
-    }
+    container.addEventListener('input', (event) => {
+      const row = event.target.closest('.FieldType_repeater__row')
+      if (row) {
+        updateTitle(row)
+      }
+    })
   }
 
   function init () {
     initTabs()
     initTextArrays()
     initRepeaters()
-    initColorPickers()
+    initColorPickers(container)
   }
 
   if (document.readyState === 'loading') {

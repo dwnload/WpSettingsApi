@@ -287,27 +287,125 @@ div.notice:not(.Dwnload_WP_Settings_Api__notices > div.notice):not(.Dwnload_WP_S
     max-width: 250px;
 }
 
-.FieldType_repeater > div[data-repeatable] {
-    background-color: #f6f7f7;
+.FieldType_repeater__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.FieldType_repeater__row {
+    background-color: var(--dwnload-card-bg);
     border: 1px solid var(--dwnload-border);
     border-radius: 4px;
-    margin: 0 0 var(--dwnload-space);
-    padding: 12px var(--dwnload-space);
 }
 
 .FieldType_repeater__header {
-    clear: both;
-    margin: 0 0 8px;
+    align-items: center;
+    background-color: #f6f7f7;
+    border-radius: 4px;
+    display: flex;
+    gap: 8px;
+    padding: 4px 12px;
+}
+
+.FieldType_repeater__row:has(> .FieldType_repeater__fields:not([hidden])) > .FieldType_repeater__header {
+    border-bottom: 1px solid var(--dwnload-border);
+    border-radius: 4px 4px 0 0;
+}
+
+.FieldType_repeater__toggle {
+    align-items: center;
+    background: none;
+    border: 0;
+    color: #1e1e1e;
+    cursor: pointer;
+    display: flex;
+    flex: 1 1 auto;
+    font-weight: 600;
+    gap: 6px;
+    min-width: 0;
+    padding: 6px 0;
+    text-align: left;
+}
+
+.FieldType_repeater__toggle::before {
+    content: "\f140"; /* dashicons-arrow-down */
+    font: normal 20px/1 dashicons;
+    transition: transform 150ms ease-in-out;
+}
+
+.FieldType_repeater__toggle[aria-expanded="false"]::before {
+    transform: rotate(-90deg);
+}
+
+.FieldType_repeater__toggle:focus {
+    box-shadow: 0 0 0 var(--wp-admin-border-width-focus, 2px) var(--dwnload-accent);
+    outline: 2px solid transparent;
+}
+
+.FieldType_repeater__title {
     overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.FieldType_repeater__header a[data-remove] {
-    color: #cc1818;
+.FieldType_repeater__actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 12px;
 }
 
-.FieldType_repeater > div[data-repeatable]:first-of-type a[data-remove] {
+/* Move buttons need admin.js; the first row can't move up and the last can't move down. */
+.no-js .FieldType_repeater__actions [data-move],
+.FieldType_repeater__row:first-child [data-move="up"],
+.FieldType_repeater__row:last-child [data-move="down"] {
     display: none;
-    visibility: hidden;
+}
+
+.FieldType_repeater__fields {
+    display: grid;
+    gap: 12px var(--dwnload-space);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    padding: 12px;
+}
+
+.FieldType_repeater__fields[hidden] {
+    display: none;
+}
+
+.FieldType_repeater__field {
+    min-width: 0;
+}
+
+.FieldType_repeater__field--textarea,
+.FieldType_repeater__field.description {
+    grid-column: 1 / -1;
+}
+
+.FieldType_repeater__label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.FieldType_repeater__field input:not([type="checkbox"]):not([type="radio"]),
+.FieldType_repeater__field select,
+.FieldType_repeater__field textarea {
+    max-width: 100%;
+    width: 100%;
+}
+
+.FieldType_repeater__field .FieldType_checkbox {
+    display: flex;
+    gap: 6px;
+}
+
+.FieldType_repeater__field .description {
+    margin-top: 4px;
+}
+
+.FieldType_repeater__footer {
+    margin: 8px 0 0;
 }
 
 /************ SMALL SCREENS ***************/
