@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 # UNRELEASED
 
+- Field markup fixes: color fields keep the field's own CSS classes (they were replaced by `color-picker`) and no longer change the registered field; multiselects drop their invalid `size="regular"` attribute; datetime and text array fields no longer rewrite their type name inside values and descriptions; text array rows get unique IDs (`section[field][n]`).
 - Wysiwyg fields keep their HTML when saved (it was stripped by `sanitize_text_field()`); they now use `wp_kses_post()` unless the field has its own sanitize callback.
 - Textarea fields keep their line breaks when saved (they went through `sanitize_text_field()`); they now use `sanitize_textarea_field()` unless the field has its own sanitize callback.
 - Repeater fields (part 3, JavaScript): add rows from the template (with color pickers started in them), remove, move up/down, collapse, and live row titles; a `dwnload-wp-settings-api:repeater` event. Repeater fields now work end to end.
