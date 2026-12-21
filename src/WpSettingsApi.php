@@ -457,6 +457,15 @@ class WpSettingsApi extends AbstractHookProvider
                     return Sanitize::class . '::sanitizeSecret';
                 }
 
+                // Repeater rows are sanitized per sub-field, unless the repeater has its own sanitize callback.
+                if (
+                    $field->getType() === FieldTypes::FIELD_TYPE_REPEATER &&
+                    empty($field->getSanitizeCallback()) &&
+                    method_exists(Sanitize::class, 'sanitizeRepeater')
+                ) {
+                    return Sanitize::class . '::sanitizeRepeater';
+                }
+
                 // Call our obfuscated setting sanitizer so stars (****) don't get saved.
                 if (
                     $field->isObfuscated() &&

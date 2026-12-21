@@ -30,6 +30,42 @@ Usage Example
 
 @see [examples/Example.php](https://github.com/dwnload/WpSettingsApi/tree/master/examples/Example.php)
 
+#### Repeater fields
+
+A repeater holds a list of rows, each made of sub-fields:
+
+```php
+$contacts = new SettingField([
+    SettingField::NAME => 'contacts',
+    SettingField::LABEL => 'Contacts',
+    SettingField::TYPE => FieldTypes::FIELD_TYPE_REPEATER,
+    SettingField::SECTION_ID => $section_id,
+]);
+$contacts->setFields([
+    new SettingField([SettingField::NAME => 'name', SettingField::LABEL => 'Name', SettingField::TYPE => 'text']),
+    new SettingField([SettingField::NAME => 'email', SettingField::LABEL => 'Email', SettingField::TYPE => 'email']),
+    new SettingField([
+        SettingField::NAME => 'plan',
+        SettingField::LABEL => 'Plan',
+        SettingField::TYPE => 'select',
+        SettingField::OPTIONS => ['basic' => 'Basic', 'pro' => 'Pro'],
+    ]),
+]);
+$field_manager->addField($contacts);
+
+// [['name' => 'Ada', 'email' => 'ada@example.com', 'plan' => 'pro'], …]
+$rows = Options::getRepeaterRows('contacts', $section_id);
+```
+
+- Sub-field types: text, url, email, number, date, datetime-local, password, textarea, select, radio, checkbox,
+  color, coloralpha, file and image (`Repeater::SUPPORTED_TYPES`). Other types show a "not supported" note.
+- Rows can be added, removed, moved up/down and collapsed; each row is titled by its first filled-in text value.
+  The order on the page is the order that's saved, and empty rows are dropped.
+- Each sub-field is sanitized by its own `SettingField::SANITIZE` callback (called with `$value, $row, $field_name`)
+  or by its type (select/radio values must be one of the options).
+- `admin.js` dispatches a bubbling `dwnload-wp-settings-api:repeater` event (`detail.action`: `add`, `move` or
+  `remove`; `detail.row`) on row changes.
+
 #### Network settings pages (multisite)
 
 Pass `PluginSettings::NETWORK => true` to register the page under **Network Admin → Settings** instead of
