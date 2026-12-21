@@ -207,6 +207,28 @@ div.notice:not(.Dwnload_WP_Settings_Api__notices > div.notice):not(.Dwnload_WP_S
     font-weight: 600;
 }
 
+/************ SECTIONS ***********/
+/* Until admin.js has picked the section to show, show only the first one (core swaps body.no-js for .js). */
+.js .Dwnload_WP_Settings_Api__body:not([data-tabs-ready]) > .Dwnload_WP_Settings_Api__group:not(:first-of-type) {
+    display: none;
+}
+
+.Dwnload_WP_Settings_Api__body[data-tabs-ready] > .Dwnload_WP_Settings_Api__group:not([hidden]) {
+    animation: dwnload-wp-settings-api-fade-in 150ms ease-out;
+}
+
+@keyframes dwnload-wp-settings-api-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .Dwnload_WP_Settings_Api__body[data-tabs-ready] > .Dwnload_WP_Settings_Api__group:not([hidden]) {
+        animation: none;
+    }
+}
+
 /************ MAIN ***************/
 .Dwnload_WP_Settings_Api__body {
     background-color: var(--dwnload-card-bg);
