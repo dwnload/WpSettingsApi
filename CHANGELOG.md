@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 # UNRELEASED
 
 - Textarea fields keep their backslashes: they were stripped when shown (`stripslashes()` on a value WordPress had already unslashed), so saving the form again removed them.
+- Sanitize top-level fields by type, like repeater sub-fields (unless the field has its own sanitize callback): email (`sanitize_email()`), url/file/image (`esc_url_raw()`), number (numeric only), checkbox (`on`/`off`), select/radio (an option key), multicheck/multiselect (only option keys), and text arrays (empty values dropped). Add `Sanitize::sanitizeType()`. A text array with no values still renders a row.
+- Obfuscated fields: masked values always have at least 4 stars and show at most a quarter of the value (at most 6 characters), so short values (7–10 characters) aren't saved over with their mask and values of 6 characters or fewer aren't shown in full; multibyte values are masked by character. New values go through the field's own sanitize callback (it was skipped).
+- Sanitize each saved section with its own fields: fields with the same name in different sections (or plugins) used whichever was registered first. Sanitize callbacks get the section ID as a fourth argument, and `Sanitize::sanitizeObfuscated()`, `sanitizeSecret()` and `sanitizeRepeater()` accept it.
 - Wysiwyg fields keep their HTML when saved (it was stripped by `sanitize_text_field()`); they now use `wp_kses_post()` unless the field has its own sanitize callback.
 - Textarea fields keep their line breaks when saved (they went through `sanitize_text_field()`); they now use `sanitize_textarea_field()` unless the field has its own sanitize callback.
 - Repeater fields (part 3, JavaScript): add rows from the template (with color pickers started in them), remove, move up/down, collapse, and live row titles; a `dwnload-wp-settings-api:repeater` event. Repeater fields now work end to end.
