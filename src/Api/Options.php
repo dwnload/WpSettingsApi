@@ -159,7 +159,21 @@ class Options
             return $value;
         }
 
-        $value = (string)$value;
+        return self::obfuscate((string)$value, $len);
+    }
+
+    /**
+     * Mask a value the way getObfuscatedOption() does (see there).
+     * @param string $value
+     * @param int $len (Optional) The most characters to leave un-obfuscated. Defaults to `6`.
+     * @return string An empty value stays empty.
+     */
+    public static function obfuscate(string $value, int $len = 6): string
+    {
+        if ($value === '') {
+            return '';
+        }
+
         $length = mb_strlen($value);
         $visible = max(0, min($len, intdiv($length, self::OBFUSCATE_VISIBLE_DIVISOR)));
 
