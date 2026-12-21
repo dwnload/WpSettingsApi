@@ -18,7 +18,7 @@ foreach ($sections as $key => $section) {
     $count += $key;
     add_action(ActionHookName::SETTINGS_SETTINGS_SIDEBARS, static function () use ($section): void {
         printf(
-            '<li><a href="javascript:;" data-tab-id="Dwnload_WP_Settings_Api__%s">%s</a></li>',
+            '<li><a href="#Dwnload_WP_Settings_Api__%1$s" data-tab-id="Dwnload_WP_Settings_Api__%1$s">%2$s</a></li>',
             esc_attr($section->getId()),
             esc_html($section->getTitle())
         );
