@@ -54,14 +54,10 @@ title="WP Settings API version &ldquo;%s&rdquo;" target="_blank">dwnload</a></st
                     <?php do_action(ActionHookName::SETTINGS_STICKY_ADMIN_NOTICE, $this); ?>
                 </div>
                 <div class="alignright">
-                    <?php do_action(ActionHookName::SETTINGS_BEFORE_SUBMIT_BUTTON, $this); ?>
-                    <?php submit_button(
-                        __('Save All Changes', 'wp-settings-api'),
-                        'primary',
-                        'Dwnload_WP_Settings_Api__save_all',
-                        false,
-                        ['disabled' => 'disabled']
-                    ); ?>
+                    <?php
+                    // Each section saves with its own form; this hook still adds items to the sticky bar.
+                    do_action(ActionHookName::SETTINGS_BEFORE_SUBMIT_BUTTON, $this);
+                    ?>
                 </div>
                 <br class="clear">
             </div>
