@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 # UNRELEASED
 
+- Wysiwyg fields keep their HTML when saved (it was stripped by `sanitize_text_field()`); they now use `wp_kses_post()` unless the field has its own sanitize callback.
 - Textarea fields keep their line breaks when saved (they went through `sanitize_text_field()`); they now use `sanitize_textarea_field()` unless the field has its own sanitize callback.
 - Load the color picker and the media library only on settings pages that have color or file/image fields (`dwnload/wp_settings_api/load_color_picker` and `load_media` filters to override). Ship wp-color-picker-alpha 3.0.4 unchanged from upstream with its minified build, and register it as 3.0.4 (it said 3.0.3).
 - Rewrite the media uploader without jQuery: file fields can pick any file type (only image fields are limited to images), the current file is pre-selected, labels are translatable, the preview updates and a `change` event fires after picking, and each button reuses its media modal.
