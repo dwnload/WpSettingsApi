@@ -240,6 +240,6 @@ class Repeater
      */
     private static function normalizeType(string $type): string
     {
-        return (new SettingField())->setType($type)->getType();
+        return new SettingField()->setType($type)->getType();
     }
 }
