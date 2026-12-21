@@ -31,9 +31,11 @@ use function method_exists;
 use function ob_get_clean;
 use function ob_start;
 use function preg_match;
+use function preg_replace;
 use function selected;
 use function sprintf;
 use function str_replace;
+use function strtolower;
 use function wp_editor;
 use function wp_get_attachment_image;
 use function wp_kses_post;
@@ -71,6 +73,11 @@ class FieldTypes
     public const string FIELD_TYPE_PASSWORD = 'password';
     public const string FIELD_TYPE_SECRET = 'secret';
     public const string FIELD_TYPE_REPEATER = 'repeater';
+
+    /**
+     * Characters a wp_editor() ID can't have (see getEditorId()).
+     */
+    public const string EDITOR_ID_INVALID_CHARACTERS = '/[^a-z0-9_]/';
 
     /**
      * Rebuilds the SettingField object from the incoming `add_settings_field` $args Array.
@@ -655,7 +662,7 @@ value="%3$s"%4$s>',
         $editor_settings = array_merge($editor_settings, $field->getOptions());
 
         ob_start();
-        wp_editor($value ?? '', $field->getSectionId() . '-' . $field->getId(), $editor_settings);
+        wp_editor(is_scalar($value) ? (string)$value : '', $this->getEditorId($field), $editor_settings);
 
         $output .= ob_get_clean();
         $output .= '</div>';
@@ -897,6 +904,22 @@ value="%5$s"%6$s></div>',
             esc_html__('Move down', 'wp-settings-api'),
             esc_html__('Remove', 'wp-settings-api'),
             $fields
+        );
+    }
+
+    /**
+     * Get a wp_editor() ID for a field. It "may only contain lowercase letters and underscores" (digits work
+     * too), and it's used as an HTML ID and in TinyMCE's settings, so other characters (hyphens, brackets,
+     * uppercase) become underscores.
+     * @param SettingField $field
+     * @return string
+     */
+    private function getEditorId(SettingField $field): string
+    {
+        return (string)preg_replace(
+            self::EDITOR_ID_INVALID_CHARACTERS,
+            '_',
+            strtolower(sprintf('%s_%s', $field->getSectionId(), $field->getId()))
         );
     }
 }
