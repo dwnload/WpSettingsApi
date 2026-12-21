@@ -52,15 +52,16 @@
     background-color: #f0f0f0;
     border-radius: 9999px;
     color: var(--dwnload-text-secondary);
+    cursor: help;
     font-size: 12px;
     line-height: 1.6;
     padding: 0 8px;
 }
 
+/* The "A dwnload package." credit sits on the right, away from the title. */
 .Dwnload_WP_Settings_Api__header > div {
     color: var(--dwnload-text-secondary);
-    flex-basis: 100%;
-    margin-top: 4px;
+    margin-left: auto;
 }
 
 .Dwnload_WP_Settings_Api__header a {
@@ -305,6 +306,11 @@ div.notice:not(.Dwnload_WP_Settings_Api__notices > div.notice):not(.Dwnload_WP_S
     .Dwnload_WP_Settings_Api__sticky .wrap {
         padding-left: var(--dwnload-space);
         padding-right: var(--dwnload-space);
+    }
+
+    .Dwnload_WP_Settings_Api__header > div {
+        flex-basis: 100%;
+        margin: 4px 0 0;
     }
 
     .Dwnload_WP_Settings_Api__sticky {

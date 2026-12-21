@@ -14,7 +14,14 @@ if (!($this instanceof WpSettingsApi)) {
 
         <div class="Dwnload_WP_Settings_Api__header">
             <h1><?php echo esc_html(get_admin_page_title()); ?></h1>
-            <span><?php echo esc_html($this->getPluginInfo()->getVersion()); ?></span>
+            <span title="<?php
+            printf(
+                /* translators: 1: Plugin name, 2: Plugin version. */
+                esc_attr__('Current version of %1$s is %2$s', 'wp-settings-api'),
+                esc_attr($this->getPluginInfo()->getMenuTitle()),
+                esc_attr($this->getPluginInfo()->getVersion())
+            );
+            ?>"><?php echo esc_html($this->getPluginInfo()->getVersion()); ?></span>
             <div>
                 <?php
                 printf(
