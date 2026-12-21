@@ -15,6 +15,7 @@ use Dwnload\WpSettingsApi\Settings\FieldManager;
 use Dwnload\WpSettingsApi\Settings\FieldTypes;
 use Dwnload\WpSettingsApi\Settings\SectionManager;
 use Dwnload\WpSettingsApi\WpSettingsApi;
+use ReflectionClass;
 use TheFrosty\WpUtilities\Plugin\HooksTrait;
 use function apply_filters;
 use function defined;
@@ -25,17 +26,20 @@ use function esc_attr;
 use function is_array;
 use function is_readable;
 use function is_string;
+use function plugin_basename;
 use function preg_quote;
-use function preg_replace;
+use function preg_replace_callback;
 use function sprintf;
 use function str_replace;
 use function strtok;
+use function trim;
 use function wp_add_inline_script;
 use function wp_create_nonce;
 use function wp_enqueue_media;
 use function wp_enqueue_script;
 use function wp_enqueue_style;
 use function wp_localize_script;
+use function wp_normalize_path;
 use function wp_register_script;
 use function wp_register_style;
 use function wp_script_is;
@@ -52,6 +56,14 @@ class AdminSettingsPage
     use HooksTrait;
 
     /**
+     * Attributes on the script and style tags this package enqueues, naming the plugin whose settings page it is,
+     * the plugin (path) whose bundled copy of this package is running, and that copy's version.
+     */
+    public const string ATTRIBUTE_PLUGIN = 'data-wp-settings-api-plugin';
+    public const string ATTRIBUTE_SOURCE = 'data-wp-settings-api-source';
+    public const string ATTRIBUTE_VERSION = 'data-wp-settings-api-version';
+
+    /**
      * Bundled copy of https://github.com/kallookoo/wp-color-picker-alpha (src/ and dist/ files, unchanged).
      * To update: copy both files into src/assets/js/ and bump the version here.
      */
@@ -63,6 +75,12 @@ class AdminSettingsPage
      * @var array<string, string> $integrity
      */
     private array $integrity = [];
+
+    /**
+     * Handles enqueued by this settings page.
+     * @var array<string, true> $handles
+     */
+    private array $handles = [];
 
     /**
      * AdminSettingsPage constructor.
@@ -82,6 +100,8 @@ class AdminSettingsPage
         $this->addAction('admin_footer', [$this, 'localizeScripts'], 99);
         $this->addFilter('script_loader_tag', [$this, 'addIntegrityAttributes'], 10, 3);
         $this->addFilter('style_loader_tag', [$this, 'addIntegrityAttributes'], 10, 3);
+        $this->addFilter('script_loader_tag', [$this, 'addSourceAttributes'], 10, 2);
+        $this->addFilter('style_loader_tag', [$this, 'addSourceAttributes'], 10, 2);
     }
 
     /**
@@ -229,6 +249,7 @@ class AdminSettingsPage
     protected function enqueueScripts(array $scripts): void
     {
         foreach ($scripts as $script) {
+            $this->handles[$script->getHandle()] = true;
             if (!wp_script_is($script->getHandle(), 'registered')) {
                 wp_register_script(
                     $script->getHandle(),
@@ -256,6 +277,7 @@ class AdminSettingsPage
     protected function enqueueStyles(array $styles): void
     {
         foreach ($styles as $style) {
+            $this->handles[$style->getHandle()] = true;
             if (!wp_style_is($style->getHandle(), 'registered')) {
                 wp_register_style(
                     $style->getHandle(),
@@ -286,16 +308,68 @@ class AdminSettingsPage
             return $tag;
         }
 
-        // Target the asset's own tag (id="{handle}-js" / id='{handle}-css'), not any inline scripts in $tag.
-        return (string)preg_replace(
-            sprintf('/(\\sid=([\'"])%s-(?:js|css)\\2)/', preg_quote($handle, '/')),
-            sprintf(
-                '$1 integrity="%s" crossorigin="anonymous"',
-                esc_attr($this->integrity[$src_without_query])
-            ),
+        return $this->addTagAttributes($tag, $handle, [
+            'integrity' => $this->integrity[$src_without_query],
+            'crossorigin' => 'anonymous',
+        ]);
+    }
+
+    /**
+     * Add attributes that tell which plugin enqueued the asset, for sites where more than one plugin bundles
+     * this package.
+     * @param string $tag The HTML tag.
+     * @param string $handle The asset handle.
+     * @return string
+     */
+    protected function addSourceAttributes(string $tag, string $handle): string
+    {
+        if (!isset($this->handles[$handle])) {
+            return $tag;
+        }
+
+        return $this->addTagAttributes($tag, $handle, [
+            self::ATTRIBUTE_PLUGIN => $this->wp_settings_api->getPluginInfo()->getMenuSlug(),
+            self::ATTRIBUTE_SOURCE => $this->getPackageSource(),
+            self::ATTRIBUTE_VERSION => WpSettingsApi::VERSION,
+        ]);
+    }
+
+    /**
+     * Add attributes to the asset's own tag (id="{handle}-js" / id='{handle}-css'), not any inline scripts in $tag.
+     * @param string $tag The HTML tag.
+     * @param string $handle The asset handle.
+     * @param array<string, string> $attributes
+     * @return string
+     */
+    private function addTagAttributes(string $tag, string $handle, array $attributes): string
+    {
+        $html = '';
+        foreach ($attributes as $name => $value) {
+            $html .= sprintf(' %s="%s"', $name, esc_attr($value));
+        }
+
+        return (string)preg_replace_callback(
+            sprintf('/\\sid=([\'"])%s-(?:js|css)\\1/', preg_quote($handle, '/')),
+            static fn(array $matches): string => $matches[0] . $html,
             $tag,
             1
         );
+    }
+
+    /**
+     * Path of the running copy of this package, relative to the plugins directory, e.g.
+     * `my-plugin/vendor/dwnload/wp-settings-api`. Only the first plugin to load the package has its copy used, so
+     * this can be another plugin than the one the settings page belongs to.
+     * @return string The package name when it isn't inside a plugin (e.g. a site-wide Composer vendor directory),
+     *     so no server path is printed.
+     */
+    private function getPackageSource(): string
+    {
+        // Where WpSettingsApi (which has the VERSION) was loaded from; this class can come from another copy.
+        $directory = dirname((string)new ReflectionClass(WpSettingsApi::class)->getFileName(), 2);
+        $source = plugin_basename($directory);
+
+        return $source === trim(wp_normalize_path($directory), '/') ? AssetIntegrity::PACKAGE_NAME : $source;
     }
 
     /**

@@ -133,6 +133,14 @@ installed copy of each file, so the browser refuses a CDN file that doesn't matc
 is served, because jsDelivr generates the `.min` files itself. To turn it off:
 `add_filter('dwnload/wp_settings_api/asset_integrity', '__return_false');`
 
+**Which plugin is it?** When more than one plugin bundles this package, look at the script and style tags in the
+settings page's source:
+
+- `data-wp-settings-api-plugin`: the menu slug of the plugin whose settings page this is.
+- `data-wp-settings-api-source`: the copy of this package that's running, e.g.
+  `my-plugin/vendor/dwnload/wp-settings-api`. PHP loads a class once, so this can be another plugin's copy.
+- `data-wp-settings-api-version`: the version of that copy.
+
 **Otherwise**, since this is a PHP package and not a WordPress plugin the assets included can't be loaded properly.
 In order to have the settings page inherit the styles and use the proper JS, you've got to copy the
 `/assets` directory to your plugin or theme. Then add the following to filter the asset src to your
