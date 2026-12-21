@@ -339,12 +339,15 @@ name="%1$s[%2$s][delete]" value="1"> %3$s</label>',
     /**
      * Renders an input file field.
      * @param array $args Array of Field object parameters
+     * @param string $library_type Media library filter for the picker: '' (any file) or 'image'.
      */
-    public function file(array $args): void
+    public function file(array $args, string $library_type = ''): void
     {
         $field = $this->getSettingFieldObject($args);
         $value = Options::getOption($field->getId(), $field->getSectionId(), $field->getDefault());
         $_id = sprintf('%s[%s]', $field->getSectionId(), $field->getId());
+        $attachment_id = is_string($value) && $value !== '' ? attachment_url_to_postid($value) : 0;
+        $is_image = $library_type === self::FIELD_TYPE_IMAGE;
 
         $field->setType(self::FIELD_TYPE_TEXT);
         ob_start();
@@ -357,9 +360,18 @@ name="%1$s[%2$s][delete]" value="1"> %3$s</label>',
         $output = str_replace(
             '</div>',
             sprintf(
-                '<button class="button secondary wpMediaUploader" type="button" value="%s">%s</button></div>',
+                '<button class="button secondary wpMediaUploader" type="button" value="%1$s" data-title="%3$s"
+data-button="%4$s" data-library="%5$s" data-attachment-id="%6$d">%2$s</button></div>',
                 esc_attr__('Browse media', 'wp-settings-api'),
-                esc_html__('Browse media', 'wp-settings-api')
+                esc_html__('Browse media', 'wp-settings-api'),
+                $is_image ?
+                    esc_attr__('Select an image', 'wp-settings-api') :
+                    esc_attr__('Select a file', 'wp-settings-api'),
+                $is_image ?
+                    esc_attr__('Use this image', 'wp-settings-api') :
+                    esc_attr__('Use this file', 'wp-settings-api'),
+                esc_attr($library_type),
+                $attachment_id
             ),
             $output
         );
@@ -369,7 +381,7 @@ name="%1$s[%2$s][delete]" value="1"> %3$s</label>',
             $output .= '<div id="' . esc_attr($_id) . '_preview" class="FieldType__file_preview">';
             if (preg_match('/\.(jpe?g|png|gif|ico|webp|avif)(\?.*)?$/i', (string) $value) === 1) {
                 $output .= '<div class="FieldType__file_image">';
-                $output .= wp_get_attachment_image(attachment_url_to_postid($value), 'medium');
+                $output .= wp_get_attachment_image($attachment_id, 'medium');
                 $output .= '</div>';
             }
 
@@ -386,7 +398,7 @@ name="%1$s[%2$s][delete]" value="1"> %3$s</label>',
     public function image(array $args): void
     {
         $args[SettingField::TYPE] = self::FIELD_TYPE_FILE;
-        $this->file($args);
+        $this->file($args, self::FIELD_TYPE_IMAGE);
     }
 
     /**

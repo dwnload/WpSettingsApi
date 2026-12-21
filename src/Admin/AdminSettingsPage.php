@@ -129,7 +129,7 @@ class AdminSettingsPage
             new Script([
                 Script::HANDLE => WpSettingsApi::ADMIN_MEDIA_HANDLE,
                 Script::SRC => $get_src('src/assets/js/wp-media-uploader.js'),
-                Script::DEPENDENCIES => ['jquery'],
+                Script::DEPENDENCIES => ['media-views'],
                 Script::VERSION => $this->wp_settings_api->getPluginInfo()->getVersion(),
                 Script::IN_FOOTER => true,
             ]),
