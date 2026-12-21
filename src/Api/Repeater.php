@@ -32,6 +32,8 @@ class Repeater
     public const string CHECKBOX_OFF = 'off';
     /** Value a checked checkbox submits. */
     public const string CHECKBOX_ON = 'on';
+    /** Row index in the repeater's template row; admin.js replaces it with the next free index. */
+    public const string INDEX_PLACEHOLDER = '__INDEX__';
     /** Field types a repeater row can hold. */
     public const array SUPPORTED_TYPES = [
         FieldTypes::FIELD_TYPE_CHECKBOX,
@@ -46,6 +48,16 @@ class Repeater
         FieldTypes::FIELD_TYPE_PASSWORD,
         FieldTypes::FIELD_TYPE_RADIO,
         FieldTypes::FIELD_TYPE_SELECT,
+        FieldTypes::FIELD_TYPE_TEXT,
+        FieldTypes::FIELD_TYPE_TEXTAREA,
+        FieldTypes::FIELD_TYPE_URL,
+    ];
+    /** Sub-field types whose value can title a row (not passwords, checkboxes, colors, options or files). */
+    public const array TITLE_TYPES = [
+        FieldTypes::FIELD_TYPE_DATE,
+        FieldTypes::FIELD_TYPE_DATETIME,
+        FieldTypes::FIELD_TYPE_EMAIL,
+        FieldTypes::FIELD_TYPE_NUMBER,
         FieldTypes::FIELD_TYPE_TEXT,
         FieldTypes::FIELD_TYPE_TEXTAREA,
         FieldTypes::FIELD_TYPE_URL,

@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Dwnload\WpSettingsApi\Settings;
 
 use Dwnload\WpSettingsApi\Api\Options;
+use Dwnload\WpSettingsApi\Api\Repeater;
 use Dwnload\WpSettingsApi\Api\SecretsApi;
 use Dwnload\WpSettingsApi\Api\SettingField;
+use function __;
+use function array_key_exists;
 use function array_map;
 use function array_merge;
 use function attachment_url_to_postid;
 use function checked;
+use function count;
 use function esc_attr;
 use function esc_attr__;
 use function esc_html;
@@ -19,8 +23,10 @@ use function esc_textarea;
 use function implode;
 use function in_array;
 use function is_array;
+use function is_scalar;
 use function is_string;
 use function is_wp_error;
+use function max;
 use function ob_get_clean;
 use function ob_start;
 use function preg_match;
@@ -88,7 +94,7 @@ class FieldTypes
     /**
      * Renders an input text field.
      * @param array $args Array of Field object parameters
-     * @param array|null $_args The repeater group Array
+     * @param array|null $_args Unused; kept for backward compatibility (repeater rows pass SettingField::VALUE).
      */
     public function text(array $args, ?array $_args = null): void
     {
@@ -105,7 +111,7 @@ class FieldTypes
     public function textArray(array $args): void
     {
         $field = $this->getSettingFieldObject($args);
-        $value = Options::getOption($field->getId(), $field->getSectionId(), $field->getDefault());
+        $value = $this->getFieldValue($field, $args);
         $getInputField = fn(mixed $value, int $key): string => sprintf(
             '<div class="FieldType_%1$s"><input type="%1$s" class="%2$s-text %7$s" id="%3$s[%4$s]" name="%3$s[%4$s][]"
 value="%5$s"%6$s> <a href="javascript:;" class="button dodelete-%3$s[%4$s]" data-key="%8$s">Remove</a></div>',
@@ -344,7 +350,7 @@ name="%1$s[%2$s][delete]" value="1"> %3$s</label>',
     public function file(array $args, string $library_type = ''): void
     {
         $field = $this->getSettingFieldObject($args);
-        $value = Options::getOption($field->getId(), $field->getSectionId(), $field->getDefault());
+        $value = $this->getFieldValue($field, $args);
         $_id = sprintf('%s[%s]', $field->getSectionId(), $field->getId());
         $attachment_id = is_string($value) && $value !== '' ? attachment_url_to_postid($value) : 0;
         $is_image = $library_type === self::FIELD_TYPE_IMAGE;
@@ -408,7 +414,7 @@ data-button="%4$s" data-library="%5$s" data-attachment-id="%6$d">%2$s</button></
     public function checkbox(array $args): void
     {
         $field = $this->getSettingFieldObject($args);
-        $value = Options::getOption($field->getId(), $field->getSectionId(), $field->getDefault());
+        $value = $this->getFieldValue($field, $args);
         $_id = sprintf('%s[%s]', $field->getSectionId(), $field->getId());
 
         $output = '<div class="FieldType_checkbox">';
@@ -433,7 +439,7 @@ data-button="%4$s" data-library="%5$s" data-attachment-id="%6$d">%2$s</button></
     public function multicheck(array $args): void
     {
         $field = $this->getSettingFieldObject($args);
-        $value = Options::getOption($field->getId(), $field->getSectionId(), $field->getDefault());
+        $value = $this->getFieldValue($field, $args);
         $value = is_array($value) ? array_map('esc_attr', $value) : esc_attr($value);
 
         $output = '<div class="FieldType_multicheckbox">';
@@ -474,7 +480,7 @@ value="%3$s"%4$s>',
     public function radio(array $args): void
     {
         $field = $this->getSettingFieldObject($args);
-        $value = Options::getOption($field->getId(), $field->getSectionId(), $field->getDefault());
+        $value = $this->getFieldValue($field, $args);
 
         $output = '<div class="FieldType_radio">';
         $output .= '<ul>';
@@ -512,7 +518,7 @@ value="%3$s"%4$s>',
     public function select(array $args): void
     {
         $field = $this->getSettingFieldObject($args);
-        $value = Options::getOption($field->getId(), $field->getSectionId(), $field->getDefault());
+        $value = $this->getFieldValue($field, $args);
 
         $output = '<div class="FieldType_select">';
         $output .= sprintf(
@@ -548,7 +554,7 @@ value="%3$s"%4$s>',
     public function multiselect(array $args): void
     {
         $field = $this->getSettingFieldObject($args);
-        $value = Options::getOption($field->getId(), $field->getSectionId(), $field->getDefault());
+        $value = $this->getFieldValue($field, $args);
         $value = is_array($value) ? array_map('esc_attr', $value) : esc_attr($value);
 
         $output = '<div class="FieldType_multiselect">';
@@ -597,7 +603,7 @@ value="%3$s"%4$s>',
     public function textarea(array $args): void
     {
         $field = $this->getSettingFieldObject($args);
-        $value = Options::getOption($field->getId(), $field->getSectionId(), $field->getDefault());
+        $value = $this->getFieldValue($field, $args);
 
         $output = '<div class="FieldType_textarea">';
         $output .= sprintf(
@@ -621,7 +627,7 @@ value="%3$s"%4$s>',
     public function wysiwyg(array $args): void
     {
         $field = $this->getSettingFieldObject($args);
-        $value = Options::getOption($field->getId(), $field->getSectionId(), $field->getDefault());
+        $value = $this->getFieldValue($field, $args);
 
         $output = '<div class="FieldType_wysiwyg" style="max-width: 100%">';
 
@@ -643,43 +649,41 @@ value="%3$s"%4$s>',
     }
 
     /**
-     * Renders a repeater field.
-     * phpcs:disable SlevomatCodingStandard.Classes.MethodSpacing.IncorrectLinesCountBetweenMethods
+     * Renders a repeater field: one collapsible row per stored row, a <template> row admin.js copies for
+     * "Add row", and a "not supported" note for sub-field types repeaters can't hold (see Repeater).
+     * With no stored rows, one empty row is shown so the field also works without JavaScript.
      * @param array $args Array of Field object parameters
-     * @throws \Exception
      */
     public function repeater(array $args): void
     {
         $field = $this->getSettingFieldObject($args);
-        $fields = $field->getFields();
-        if (!is_array($fields)) {
-            return;
-        }
+        $rows = Repeater::normalizeRows($this->getFieldValue($field, $args));
 
-        $output = '<div class="FieldType_repeater">';
-        $output .= '<div data-repeatable>';
-        $output .= sprintf(
-            '<p class="FieldType_repeater__header"><a href="javascript:;" class="alignright button-secondary" data-remove>%s</a></p>',
-            esc_html__('Remove', 'wp-settings-api')
+        $output = sprintf(
+            '<div class="FieldType_repeater" data-repeater="%1$s[%2$s]" data-next-index="%3$d">',
+            esc_attr($field->getSectionId()),
+            esc_attr($field->getId()),
+            max(count($rows), 1)
         );
-        foreach ($fields as $repeaterField) {
-            if (!$repeaterField instanceof SettingField) {
-                continue;
-            }
-
-            $output .= '<div class="repeater-wrap">';
-            ob_start();
-            $this->{$repeaterField->getType()}($repeaterField->toArray(), $args);
-            $output .= ob_get_clean();
-            $output .= '</div>';
+        $output .= '<div class="FieldType_repeater__rows">';
+        foreach ($rows as $index => $row) {
+            $output .= $this->getRepeaterRow($field, (string)$index, $row);
         }
-
-        $output .= '</div><!-- [data-repeatable] -->';
+        if ($rows === []) {
+            // A starter row with the sub-fields' defaults (dropped on save if left empty).
+            $output .= $this->getRepeaterRow($field, '0', null);
+        }
+        $output .= '</div>';
         $output .= sprintf(
-            '<a href="javascript:;" class="button button-primary" data-add>%s</a>',
-            esc_html__('Add', 'wp-settings-api')
+            '<template class="FieldType_repeater__template">%s</template>',
+            $this->getRepeaterRow($field, Repeater::INDEX_PLACEHOLDER, null)
+        );
+        $output .= sprintf(
+            '<p class="FieldType_repeater__footer"><button type="button" class="button" data-add>%s</button></p>',
+            esc_html__('Add row', 'wp-settings-api')
         );
         $output .= '</div>';
+        $output .= $this->getFieldDescription($args);
 
         echo $output; // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped
     }
@@ -692,7 +696,7 @@ value="%3$s"%4$s>',
     public function html(array $args): void
     {
         $field = $this->getSettingFieldObject($args);
-        $value = Options::getOption($field->getId(), $field->getSectionId(), $field->getDefault());
+        $value = $this->getFieldValue($field, $args);
 
         $output = '<div class="FieldType_html">';
         $output .= wp_kses_post($value ?? '');
@@ -711,14 +715,9 @@ value="%3$s"%4$s>',
     protected function getInputField(array $args, ?array $_args = null): string
     {
         $field = $this->getSettingFieldObject($args);
-        $group = $_args === null ? null : $this->getSettingFieldObject($_args);
-        $value = !$field->isObfuscated() ?
-            Options::getOption($field->getId(), $field->getSectionId(), $field->getDefault()) :
+        $value = !$field->isObfuscated() || array_key_exists(SettingField::VALUE, $args) ?
+            $this->getFieldValue($field, $args) :
             Options::getObfuscatedOption($field->getId(), $field->getSectionId(), $field->getDefault());
-
-        if ($group) {
-            return '<!-- Repeater Groups Not Supported Yet -->';
-        }
 
         return sprintf(
             '<div class="FieldType_%1$s"><input type="%1$s" class="%2$s-text %7$s" id="%3$s[%4$s]" name="%3$s[%4$s]"
@@ -734,6 +733,21 @@ value="%5$s"%6$s></div>',
                 array_map('sanitize_html_class', $field->getAttributes()['class'] ?? [])
             )
         );
+    }
+
+    /**
+     * Get the value to render: the args' value (repeater rows pass one) or the stored option.
+     * @param SettingField $field
+     * @param array<string, mixed> $args
+     * @return mixed
+     */
+    protected function getFieldValue(SettingField $field, array $args): mixed
+    {
+        if (array_key_exists(SettingField::VALUE, $args)) {
+            return $args[SettingField::VALUE];
+        }
+
+        return Options::getOption($field->getId(), $field->getSectionId(), $field->getDefault());
     }
 
     /**
@@ -766,5 +780,97 @@ value="%5$s"%6$s></div>',
         }
 
         return $return;
+    }
+
+    /**
+     * Render one repeater row. Sub-fields go through the normal renderers with the row's section ID
+     * (`section[repeater][index]`), so their inputs are named `section[repeater][index][sub_field]`.
+     * @param SettingField $repeater
+     * @param string $index Row index, or Repeater::INDEX_PLACEHOLDER for the template row.
+     * @param array<string, mixed>|null $row Stored values, or null for a new row (sub-field defaults).
+     * @return string
+     */
+    private function getRepeaterRow(SettingField $repeater, string $index, ?array $row): string
+    {
+        $base = sprintf('%s[%s][%s]', $repeater->getSectionId(), $repeater->getId(), $index);
+        $title = '';
+        $fields = '';
+
+        foreach ($repeater->getFields() ?? [] as $sub_field) {
+            if (!$sub_field instanceof SettingField) {
+                continue;
+            }
+
+            if (!Repeater::isSupported($sub_field->getType())) {
+                $fields .= sprintf(
+                    '<p class="FieldType_repeater__field description">%s</p>',
+                    sprintf(
+                        /* translators: %s: Field type. */
+                        esc_html__('The "%s" field type isn\'t supported in repeaters.', 'wp-settings-api'),
+                        esc_html($sub_field->getType())
+                    )
+                );
+                continue;
+            }
+
+            $sub = (clone $sub_field)->setSectionId($base);
+            $value = $row === null ? $sub_field->getDefault() : ($row[$sub_field->getName()] ?? '');
+            if ($title === '' && is_scalar($value) && in_array($sub->getType(), Repeater::TITLE_TYPES, true)) {
+                $title = (string)$value;
+            }
+
+            ob_start();
+            $this->{$sub->getType()}([
+                SettingField::ID => $sub->getId(),
+                SettingField::DEFAULT => $sub->getDefault(),
+                SettingField::DESC => $sub->getDescription(),
+                SettingField::NAME => $sub->getLabel(),
+                SettingField::OPTIONS => $sub->getOptions(),
+                SettingField::SECTION_ID => $base,
+                SettingField::SIZE => $sub->getSize(),
+                SettingField::FIELD_OBJECT => $sub,
+                SettingField::VALUE => $value,
+            ]);
+            $fields .= sprintf(
+                '<div class="FieldType_repeater__field FieldType_repeater__field--%1$s">
+<label class="FieldType_repeater__label" for="%2$s[%3$s]">%4$s</label>%5$s</div>',
+                esc_attr($sub->getType()),
+                esc_attr($base),
+                esc_attr($sub->getId()),
+                esc_html($sub->getLabel()),
+                ob_get_clean()
+            );
+        }
+
+        if ($title === '') {
+            $title = $index === Repeater::INDEX_PLACEHOLDER ?
+                __('New row', 'wp-settings-api') :
+                sprintf(
+                    /* translators: %d: Row number. */
+                    __('Row %d', 'wp-settings-api'),
+                    (int)$index + 1
+                );
+        }
+
+        return sprintf(
+            '<div class="FieldType_repeater__row" data-repeatable="%1$s">
+<div class="FieldType_repeater__header">
+<button type="button" class="FieldType_repeater__toggle" aria-expanded="true" aria-controls="%2$s">
+<span class="FieldType_repeater__title">%3$s</span></button>
+<span class="FieldType_repeater__actions">
+<button type="button" class="button-link" data-move="up">%4$s</button>
+<button type="button" class="button-link" data-move="down">%5$s</button>
+<button type="button" class="button-link button-link-delete" data-remove>%6$s</button>
+</span></div>
+<div class="FieldType_repeater__fields" id="%2$s">%7$s</div>
+</div>',
+            esc_attr($index),
+            esc_attr($base . '[fields]'),
+            esc_html($title),
+            esc_html__('Move up', 'wp-settings-api'),
+            esc_html__('Move down', 'wp-settings-api'),
+            esc_html__('Remove', 'wp-settings-api'),
+            $fields
+        );
     }
 }
