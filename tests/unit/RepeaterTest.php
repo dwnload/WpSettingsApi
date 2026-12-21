@@ -93,6 +93,42 @@ class RepeaterTest extends TestCase
         $this->assertFalse(Repeater::isSupported(FieldTypes::FIELD_TYPE_WYSIWYG));
         $this->assertFalse(Repeater::isSupported(FieldTypes::FIELD_TYPE_REPEATER));
         $this->assertFalse(Repeater::isSupported(FieldTypes::FIELD_TYPE_SECRET));
+        // As set, and as SettingField::getType() returns it ("datetimeLocal").
+        $datetime = (new SettingField())->setType(FieldTypes::FIELD_TYPE_DATETIME);
+        $this->assertTrue(Repeater::isSupported(FieldTypes::FIELD_TYPE_DATETIME));
+        $this->assertTrue(Repeater::isSupported($datetime->getType()));
+        $this->assertTrue(Repeater::isTitleType($datetime->getType()));
+        $this->assertFalse(Repeater::isTitleType(FieldTypes::FIELD_TYPE_CHECKBOX));
+    }
+
+    /**
+     * A datetime-local sub-field renders as a datetime-local input (not the "isn't supported" note) and titles
+     * its row.
+     */
+    public function testRenderDatetimeSubField(): void
+    {
+        $repeater = new SettingField([
+            SettingField::NAME => 'events',
+            SettingField::SECTION_ID => self::SECTION_ID,
+            SettingField::TYPE => FieldTypes::FIELD_TYPE_REPEATER,
+        ]);
+        $repeater->setFields([
+            new SettingField([
+                SettingField::NAME => 'starts',
+                SettingField::SECTION_ID => self::SECTION_ID,
+                SettingField::TYPE => FieldTypes::FIELD_TYPE_DATETIME,
+            ]),
+        ]);
+        \update_option(self::SECTION_ID, ['events' => [['starts' => '2026-12-31T20:00']]]);
+
+        \ob_start();
+        (new FieldTypes())->repeater([SettingField::FIELD_OBJECT => $repeater]);
+        $html = (string)\ob_get_clean();
+
+        $this->assertStringNotContainsString('supported in repeaters', $html);
+        $this->assertStringContainsString('type="datetime-local"', $html);
+        $this->assertStringContainsString('value="2026-12-31T20:00"', $html);
+        $this->assertStringContainsString('<span class="FieldType_repeater__title">2026-12-31T20:00</span>', $html);
     }
 
     /**
