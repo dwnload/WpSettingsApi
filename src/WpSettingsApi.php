@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dwnload\WpSettingsApi;
 
 use Dwnload\WpSettingsApi\Admin\AdminSettingsPage;
+use Dwnload\WpSettingsApi\Api\Options;
 use Dwnload\WpSettingsApi\Api\PluginSettings;
 use Dwnload\WpSettingsApi\Api\Sanitize;
 use Dwnload\WpSettingsApi\Api\SettingField;
@@ -402,8 +403,16 @@ class WpSettingsApi extends AbstractHookProvider
      */
     private function sanitizeOptionsArray(mixed $options, string $section_id = ''): array
     {
-        if (empty($options)) {
-            return (array)$options;
+        // Nothing submitted (e.g. every repeater row removed) saves an empty section.
+        if ($options === null || $options === '' || $options === []) {
+            return [];
+        }
+
+        // A section is always an array of fields; keep the stored settings rather than save a malformed value.
+        if (!is_array($options)) {
+            $stored = $section_id === '' ? [] : Options::getOptions($section_id);
+
+            return is_array($stored) ? $stored : [];
         }
 
         /**
@@ -413,6 +422,8 @@ class WpSettingsApi extends AbstractHookProvider
         do_action(self::ACTION_PREFIX . 'before_sanitize_options', $options);
 
         foreach ($options as $option_slug => $option_value) {
+            // Numeric keys (e.g. `section[0]`) arrive as integers; field names and callbacks expect strings.
+            $option_slug = (string)$option_slug;
             $sanitize_callback = $this->getSanitizeCallback($option_slug, $section_id);
 
             // If callback is set, call it.
