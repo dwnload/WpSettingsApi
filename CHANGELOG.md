@@ -4,8 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-# UNRELEASED
+## 4.3.0 - 2026-12-21
 
+- Bump `WpSettingsApi::VERSION` to 4.3.0 (it picks the jsDelivr tag the admin assets load from, so tag `v4.3.0` with this release).
+- Add `AGENTS.md`: how the package works, its conventions, commands, PR workflow and a log of the 4.x work.
 - Don't fatal on malformed settings submissions: a section posted as a string (or other non-array) keeps its stored settings instead of a `TypeError`, and numeric keys (`section[0]`) are sanitized like other keys instead of a `TypeError` in `getSanitizeCallback()`. An empty submission still saves an empty section.
 - Wysiwyg fields use a valid `wp_editor()` ID: lowercase letters, digits and underscores (`section_field`; it was `section-field`, keeping hyphens, brackets and uppercase). The input name is unchanged, so saved values aren't affected.
 - Apply the `dwnload/wp_settings_api/options_page_slug` filter wherever the admin page slug is used: the network settings save now redirects back to the filtered page (it used the menu slug), and `isCurrentMenuSlug()` matches either slug. Add `WpSettingsApi::getPageSlug()` and the `FILTER_OPTIONS_PAGE_SLUG` constant; the filter now also gets the `PluginSettings`. Sections, hook names and the network save action stay keyed by the menu slug.
@@ -27,6 +29,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Rewrite the media uploader without jQuery: file fields can pick any file type (only image fields are limited to images), the current file is pre-selected, labels are translatable, the preview updates and a `change` event fires after picking, and each button reuses its media modal.
 - Rewrite `admin.js` without jQuery: accessible tabs (ARIA, arrow keys), the open section in the URL hash, a remembered tab per settings page, no flash of every section on load, a `dwnload-wp-settings-api:tab` event, and fixes for text array "Remove" (it removed that row from every field) and repeater clones (they lost checkbox/radio values).
 - Restyle the settings page: CSS grid layout, WordPress design tokens and the admin color scheme accent, a sticky bar that sticks (and hides when empty), an `h1` page title, and a tab row on small screens. Remove unused CSS (including the `.section`/`.col`/`.span_*` grid).
+## 4.0.0 – 4.2.3 - 2026-11-22 to 2026-12-21
+
+These shipped across the 4.0.0–4.2.3 releases (they weren't split per release).
+
 - Show notices hooked into `SETTINGS_STICKY_ADMIN_NOTICE` (they were hidden), and lay the sticky bar out with flexbox so its notices sit beside the Save button and wrap under it on narrow screens.
 - Avoid fatal errors when another plugin bundles an older copy of this package (guard calls to 4.0-only methods).
 - Add network (multisite) settings pages: `PluginSettings::NETWORK`, `Options::getNetworkOption()`.
