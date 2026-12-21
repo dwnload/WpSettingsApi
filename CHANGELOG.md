@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 # UNRELEASED
 
 - Wysiwyg fields use a valid `wp_editor()` ID: lowercase letters, digits and underscores (`section_field`; it was `section-field`, keeping hyphens, brackets and uppercase). The input name is unchanged, so saved values aren't affected.
+- Remove the "Save All Changes" button from the sticky bar: it was always disabled (each section saves with its own form). The `SETTINGS_BEFORE_SUBMIT_BUTTON` hook stays and still adds items to the bar, which shows when a notice or a hooked item is in it.
 - Repeater fields: saved password sub-fields (and obfuscated sub-fields) are masked in the page instead of printed in plain text; saving the mask back, also after moving rows, keeps the stored value. Add `Options::obfuscate()` and `Repeater::isMasked()`.
 - The section menu prints from one `SETTINGS_SETTINGS_SIDEBARS` callback (priority 0): sidebar boxes hooked at the default priority landed inside the menu list once a page had 5+ sections, and with 21+ sections the extra tabs printed after the list.
 - Field markup fixes: color fields keep the field's own CSS classes (they were replaced by `color-picker`) and no longer change the registered field; multiselects drop their invalid `size="regular"` attribute; datetime and text array fields no longer rewrite their type name inside values and descriptions; text array rows get unique IDs (`section[field][n]`).
