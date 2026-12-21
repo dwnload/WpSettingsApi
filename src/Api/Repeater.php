@@ -15,6 +15,7 @@ use function is_array;
 use function is_callable;
 use function is_numeric;
 use function is_scalar;
+use function is_string;
 use function sanitize_email;
 use function sanitize_text_field;
 use function sanitize_textarea_field;
@@ -105,8 +106,20 @@ class Repeater
     }
 
     /**
+     * Is the sub-field's value masked when shown (password and obfuscated sub-fields)?
+     * @param SettingField $field
+     * @return bool
+     */
+    public static function isMasked(SettingField $field): bool
+    {
+        return $field->getType() === FieldTypes::FIELD_TYPE_PASSWORD || $field->isObfuscated();
+    }
+
+    /**
      * Sanitize submitted rows. Only the repeater's supported sub-fields are kept, empty rows are
      * dropped, and rows are re-indexed from 0 in the order they were submitted.
+     * A masked sub-field (see isMasked()) submitted with its mask unchanged keeps the value stored for that row:
+     * rows keep the index they were rendered with in their input names, and added rows get a new index.
      * @param SettingField $repeater
      * @param mixed $rows
      * @return array<int, array<string, string>>
@@ -118,15 +131,28 @@ class Repeater
         }
 
         $fields = self::getFields($repeater);
+        $stored = Options::getRepeaterRows($repeater->getId(), $repeater->getSectionId());
         $sanitized = [];
-        foreach ($rows as $row) {
+        foreach ($rows as $index => $row) {
             if (!is_array($row)) {
                 continue;
             }
 
             $clean = [];
             foreach ($fields as $field) {
-                $clean[$field->getName()] = self::sanitizeValue($field, $row[$field->getName()] ?? '', $row);
+                $name = $field->getName();
+                $value = $row[$name] ?? '';
+                if (
+                    self::isMasked($field) &&
+                    is_string($value) &&
+                    Options::isObfuscated($value) &&
+                    isset($stored[$index][$name])
+                ) {
+                    $clean[$name] = $stored[$index][$name];
+                    continue;
+                }
+
+                $clean[$name] = self::sanitizeValue($field, $value, $row);
             }
 
             if (!self::isEmptyRow($clean)) {

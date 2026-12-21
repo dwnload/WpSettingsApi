@@ -27,6 +27,7 @@ use function is_scalar;
 use function is_string;
 use function is_wp_error;
 use function max;
+use function method_exists;
 use function ob_get_clean;
 use function ob_start;
 use function preg_match;
@@ -838,6 +839,17 @@ value="%5$s"%6$s></div>',
             $value = $row === null ? $sub_field->getDefault() : ($row[$sub_field->getName()] ?? '');
             if ($title === '' && is_scalar($value) && Repeater::isTitleType($sub->getType())) {
                 $title = (string)$value;
+            }
+            // Saved passwords (and obfuscated values) are masked; the mask saved back keeps the stored value.
+            // Repeater and Options may come from an older copy of this package (bundled by another plugin).
+            if (
+                $row !== null &&
+                is_scalar($value) &&
+                method_exists(Repeater::class, 'isMasked') &&
+                method_exists(Options::class, 'obfuscate') &&
+                Repeater::isMasked($sub)
+            ) {
+                $value = Options::obfuscate((string)$value);
             }
 
             ob_start();
