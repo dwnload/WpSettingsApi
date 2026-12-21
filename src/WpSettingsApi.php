@@ -492,12 +492,13 @@ class WpSettingsApi extends AbstractHookProvider
                     return $field->getSanitizeCallback();
                 }
 
-                // sanitize_text_field() would strip textareas' line breaks and wysiwyg fields' HTML.
-                return match ($field->getType()) {
-                    FieldTypes::FIELD_TYPE_TEXTAREA => sanitize_textarea_field(...),
-                    FieldTypes::FIELD_TYPE_WYSIWYG => wp_kses_post(...),
-                    default => false,
-                };
+                // Sanitize by the field's type (text and other types go through sanitize_text_field()).
+                // Sanitize may come from an older copy of this package (bundled by another plugin) without it.
+                if (method_exists(Sanitize::class, 'sanitizeType')) {
+                    return static fn(mixed $value): mixed => Sanitize::sanitizeType($field, $value);
+                }
+
+                return false;
             }
         }
 
