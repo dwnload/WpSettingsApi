@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-# UNRELEASED
+## 4.3.1 - 2026-12-21
 
 - Script and style tags enqueued on a settings page say where they come from: `data-wp-settings-api-plugin` (the settings page's menu slug), `data-wp-settings-api-source` (the plugin whose bundled copy of this package is running) and `data-wp-settings-api-version`.
 - Require thefrosty/wp-utilities ^4.0 only (was `^3.11 || ^4.0`): the network settings save uses `getRequest()`, which 3.11 doesn't have.
