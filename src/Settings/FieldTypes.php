@@ -112,9 +112,10 @@ class FieldTypes
         $field = $this->getSettingFieldObject($args);
         $value = $this->getFieldValue($field, $args);
         $getInputField = fn(mixed $value, int $key): string => sprintf(
-            '<div class="FieldType_%1$s"><input type="%1$s" class="%2$s-text %7$s" id="%3$s[%4$s]" name="%3$s[%4$s][]"
-value="%5$s"%6$s> <a href="javascript:;" class="button dodelete-%3$s[%4$s]" data-key="%8$s">Remove</a></div>',
-            $field->getType(),
+            '<div class="FieldType_%1$s"><input type="%1$s" class="%2$s-text %7$s" id="%3$s[%4$s][%8$s]"
+name="%3$s[%4$s][]" value="%5$s"%6$s> <a href="javascript:;" class="button dodelete-%3$s[%4$s]"
+data-key="%8$s">Remove</a></div>',
+            self::FIELD_TYPE_TEXT,
             $field->getSize(),
             $field->getSectionId(),
             $field->getId(),
@@ -150,7 +151,7 @@ value="%5$s"%6$s> <a href="javascript:;" class="button dodelete-%3$s[%4$s]" data
         );
         $output .= $this->getFieldDescription($args);
 
-        echo str_replace($field->getType(), self::FIELD_TYPE_TEXT, $output);
+        echo $output; // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped
     }
 
     /**
@@ -295,7 +296,14 @@ name="%1$s[%2$s][delete]" value="1"> %3$s</label>',
         );
         ob_start();
         $this->text($args);
-        echo str_replace($field->getType(), self::FIELD_TYPE_DATETIME, ob_get_clean());
+        // getType() is "datetimeLocal" (the method name): only fix the input type and wrapper class, not the value.
+        $type = $field->getType();
+        $html_type = self::FIELD_TYPE_DATETIME;
+        echo str_replace( // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped
+            [sprintf('type="%s"', $type), sprintf('class="FieldType_%s"', $type)],
+            [sprintf('type="%s"', $html_type), sprintf('class="FieldType_%s"', $html_type)],
+            (string)ob_get_clean()
+        );
     }
 
     /**
@@ -314,11 +322,13 @@ name="%1$s[%2$s][delete]" value="1"> %3$s</label>',
      */
     public function color(array $args): void
     {
-        $field = $this->getSettingFieldObject($args);
+        // Don't mutate the registered field object, and keep the field's own classes.
+        $field = clone $this->getSettingFieldObject($args);
+        $args[SettingField::FIELD_OBJECT] = $field;
         $field->setAttributes(
             array_merge(
                 $field->getAttributes(),
-                ['class' => ['color-picker']]
+                ['class' => [...($field->getAttributes()['class'] ?? []), 'color-picker']]
             )
         );
         $field->setType(self::FIELD_TYPE_TEXT);
@@ -331,11 +341,16 @@ name="%1$s[%2$s][delete]" value="1"> %3$s</label>',
      */
     public function coloralpha(array $args): void
     {
-        $field = $this->getSettingFieldObject($args);
+        // Don't mutate the registered field object, and keep the field's own classes.
+        $field = clone $this->getSettingFieldObject($args);
+        $args[SettingField::FIELD_OBJECT] = $field;
         $field->setAttributes(
             array_merge(
                 $field->getAttributes(),
-                ['class' => ['color-picker'], 'data-alpha-enabled' => 'true']
+                [
+                    'class' => [...($field->getAttributes()['class'] ?? []), 'color-picker'],
+                    'data-alpha-enabled' => 'true',
+                ]
             )
         );
         $field->setType(self::FIELD_TYPE_TEXT);
@@ -559,7 +574,7 @@ value="%3$s"%4$s>',
 
         $output = '<div class="FieldType_multiselect">';
         $output .= sprintf(
-            '<select class="select2 %1$s" size="%1$s" name="%2$s[%3$s][]" id="%2$s[%3$s]" multiple%4$s>',
+            '<select class="select2 %1$s" name="%2$s[%3$s][]" id="%2$s[%3$s]" multiple%4$s>',
             $field->getSize(),
             $field->getSectionId(),
             $field->getId(),
