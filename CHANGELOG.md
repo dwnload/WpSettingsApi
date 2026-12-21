@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 # UNRELEASED
 
+- Textarea fields keep their line breaks when saved (they went through `sanitize_text_field()`); they now use `sanitize_textarea_field()` unless the field has its own sanitize callback.
 - Repeater fields (part 3, JavaScript): add rows from the template (with color pickers started in them), remove, move up/down, collapse, and live row titles; a `dwnload-wp-settings-api:repeater` event. Repeater fields now work end to end.
 - Repeater fields (part 2, rendering): rows render their sub-fields with the normal field renderers (names `section[repeater][n][sub_field]`), as cards titled by their first text value with move/remove buttons, plus a `<template>` row for "Add row" and a note for unsupported sub-field types. Field renderers accept a `SettingField::VALUE` arg instead of reading the option.
 - Repeater fields (part 1, data): rows are stored as `section[repeater][0][sub_field]` and sanitized per sub-field (its own sanitize callback, or by type), empty rows are dropped. Add `Options::getRepeaterRows()`.

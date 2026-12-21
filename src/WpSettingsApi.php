@@ -45,6 +45,7 @@ use function method_exists;
 use function network_admin_url;
 use function register_setting;
 use function sanitize_text_field;
+use function sanitize_textarea_field;
 use function set_transient;
 use function sprintf;
 use function TheFrosty\WpUtilities\getRequest;
@@ -474,8 +475,12 @@ class WpSettingsApi extends AbstractHookProvider
                 }
 
                 // Return the callback name.
-                return !empty($field->getSanitizeCallback()) && is_callable($field->getSanitizeCallback()) ?
-                    $field->getSanitizeCallback() : false;
+                if (!empty($field->getSanitizeCallback()) && is_callable($field->getSanitizeCallback())) {
+                    return $field->getSanitizeCallback();
+                }
+
+                // Textareas keep their line breaks (sanitize_text_field() would strip them).
+                return $field->getType() === FieldTypes::FIELD_TYPE_TEXTAREA ? sanitize_textarea_field(...) : false;
             }
         }
 
