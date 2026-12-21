@@ -1,31 +1,76 @@
-.wrap:has(.Dwnload_WP_Settings_Api__container) {
+/**
+ * WP Settings API admin page.
+ * Spacing, radii and grays follow the WordPress Design System tokens (4px grid). The accent color follows
+ * the user's admin color scheme through core's --wp-admin-theme-color custom property.
+ */
+.Dwnload_WP_Settings_Api__container {
+    --dwnload-accent: var(--wp-admin-theme-color, #2271b1);
+    --dwnload-border: #e0e0e0;
+    --dwnload-card-bg: #fff;
+    --dwnload-radius: 8px;
+    --dwnload-sidebar-width: 220px;
+    --dwnload-space: 16px;
+    --dwnload-text-secondary: #757575;
+
+    column-gap: calc(var(--dwnload-space) * 1.5);
+    display: grid;
+    grid-template-areas:
+        "header header"
+        "notices notices"
+        "sticky sticky"
+        "sidebar body";
+    grid-template-columns: var(--dwnload-sidebar-width) minmax(0, 1fr);
+    margin: 0 0 0 -20px;
+    padding-bottom: calc(var(--dwnload-space) * 3);
+}
+
+.wrap:has(> .Dwnload_WP_Settings_Api__container) {
     margin: 0;
 }
 
-.Dwnload_WP_Settings_Api__container {
-    background-color: #f0f0f1;
-    margin: 0 0 0 -20px;
-    min-height: 100vh;
+/************ HEADER *************/
+.Dwnload_WP_Settings_Api__header {
+    align-items: baseline;
+    background-color: var(--dwnload-card-bg);
+    border-bottom: 1px solid var(--dwnload-border);
+    column-gap: calc(var(--dwnload-space) / 2);
+    display: flex;
+    flex-wrap: wrap;
+    grid-area: header;
+    padding: calc(var(--dwnload-space) * 1.5) calc(var(--dwnload-space) * 1.5 + 20px) var(--dwnload-space);
 }
 
-.Dwnload_WP_Settings_Api__container .Dwnload_WP_Settings_Api__header {
-    background-color: #fff;
-    box-sizing: border-box;
-    float: none !important;
-    padding: .9rem 1.5rem 2.5rem;
-    position: relative !important;
-    width: 100% !important;
+.Dwnload_WP_Settings_Api__header h1 {
+    font-size: 23px;
+    font-weight: 400;
+    line-height: 1.3;
+    margin: 0;
+    padding: 0;
 }
 
-.Dwnload_WP_Settings_Api__header h2,
-.Dwnload_WP_Settings_Api__header h3 {
-    display: inline-block;
-    padding-right: .5rem;
+.Dwnload_WP_Settings_Api__header > span {
+    background-color: #f0f0f0;
+    border-radius: 9999px;
+    color: var(--dwnload-text-secondary);
+    font-size: 12px;
+    line-height: 1.6;
+    padding: 0 8px;
+}
+
+.Dwnload_WP_Settings_Api__header > div {
+    color: var(--dwnload-text-secondary);
+    flex-basis: 100%;
+    margin-top: 4px;
 }
 
 .Dwnload_WP_Settings_Api__header a {
     color: inherit;
     text-decoration: none;
+}
+
+.Dwnload_WP_Settings_Api__header a:hover,
+.Dwnload_WP_Settings_Api__header a:focus {
+    color: var(--dwnload-accent);
 }
 
 /************ NOTICES *************/
@@ -35,36 +80,49 @@ div.notice:not(.Dwnload_WP_Settings_Api__notices > div.notice):not(.Dwnload_WP_S
     visibility: hidden;
 }
 
-.Dwnload_WP_Settings_Api__container .Dwnload_WP_Settings_Api__notices {
-    background: #f0f0f1 linear-gradient(180deg, rgba(240, 240, 241, 0.7) 85%, rgba(255, 255, 255, 1) 100%);
-    padding: 10px 20px;
+.Dwnload_WP_Settings_Api__notices {
+    grid-area: notices;
+    padding: var(--dwnload-space) calc(var(--dwnload-space) * 1.5 + 20px) 0;
+}
+
+.Dwnload_WP_Settings_Api__notices:not(:has(> div.notice)) {
+    display: none;
+}
+
+.Dwnload_WP_Settings_Api__notices > .wp-header-end {
+    display: none;
 }
 
 .Dwnload_WP_Settings_Api__notices > div.notice {
+    margin: 0 0 8px;
     opacity: 1;
     visibility: visible;
 }
 
-.Dwnload_WP_Settings_Api__notices h2 {
-    display: none;
-}
-
 /************ STICKY *************/
 .Dwnload_WP_Settings_Api__sticky {
-    background: #f3f3f3;
-    box-shadow: 0 1px 0 #dedede inset;
-    padding: 0;
-    position: relative;
+    background-color: var(--dwnload-card-bg);
+    border-bottom: 1px solid var(--dwnload-border);
+    border-top: 1px solid var(--dwnload-border);
+    grid-area: sticky;
+    margin-top: var(--dwnload-space);
+    position: sticky;
+    top: var(--wp-admin--admin-bar--height, 32px);
     z-index: 19;
+}
+
+/* Nothing to show: no sticky notice, the "Save All" button disabled, and nothing else hooked before it. */
+.Dwnload_WP_Settings_Api__sticky:not(:has(.Dwnload_WP_Settings_Api__sticky_notice > *)):has(#Dwnload_WP_Settings_Api__save_all:disabled):not(:has(.alignright > :not(#Dwnload_WP_Settings_Api__save_all))) {
+    display: none;
 }
 
 .Dwnload_WP_Settings_Api__sticky .wrap {
     align-items: center;
     display: flex;
     flex-wrap: wrap;
-    gap: .5rem 1rem;
+    gap: 8px var(--dwnload-space);
     margin: 0;
-    padding: .5rem calc(.8rem + 20px);
+    padding: 8px calc(var(--dwnload-space) * 1.5 + 20px);
 }
 
 /* The notice area takes the room left of the Save button and wraps under it on narrow screens. */
@@ -87,188 +145,141 @@ div.notice:not(.Dwnload_WP_Settings_Api__notices > div.notice):not(.Dwnload_WP_S
 }
 
 .Dwnload_WP_Settings_Api__sticky_notice div.notice {
-    margin: .25rem 0;
-}
-
-/****** SIDEBAR/MAIN *************/
-.Dwnload_WP_Settings_Api__container .Dwnload_WP_Settings_Api__sidebar,
-.Dwnload_WP_Settings_Api__container .Dwnload_WP_Settings_Api__body {
-    min-height: 950px;
+    margin: 4px 0;
 }
 
 /************ SIDEBAR ************/
 .Dwnload_WP_Settings_Api__sidebar {
-    float: left;
-    margin-left: 20px;
-    padding-bottom: 1.5rem;
-    width: calc(222px - 1.15rem);
-}
-
-.Dwnload_WP_Settings_Api__sidebar li {
-    list-style: none;
+    align-self: start;
+    grid-area: sidebar;
+    margin-left: calc(var(--dwnload-space) * 1.5 + 20px);
+    margin-top: calc(var(--dwnload-space) * 1.5);
+    min-width: 0;
 }
 
 .Dwnload_WP_Settings_Api__sidebar .postbox {
-    border: 1px solid #bdbdbd;
-    box-shadow: 3px 3px 1px #cacaca7a;
-    margin: 0 10px 2px 0;
-    min-width: calc(100% - 34px);
-    transition: all 400ms;
-}
-.Dwnload_WP_Settings_Api__sidebar .postbox:hover {
-    border: 1px solid #bdbdbd;
-    box-shadow: 3px 3px 2px #cacaca;
+    border: 1px solid var(--dwnload-border);
+    border-radius: var(--dwnload-radius);
+    box-shadow: none;
+    margin: var(--dwnload-space) 0 0;
+    min-width: 0;
+    overflow: hidden;
 }
 
 /******* SIDEBAR MENU ************/
-#wpbody-content .Dwnload_WP_Settings_Api__menu > .metabox-holder {
-    padding-top: 12px;
-}
-
 .Dwnload_WP_Settings_Api__menu {
-    border-top: 1px solid #dedede;
-    margin-top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
 }
 
 .Dwnload_WP_Settings_Api__menu > li {
-    border-left: 1px solid #dedede;
-    border-bottom: 1px solid #dedede;
-    margin-bottom: 2px;
+    list-style: none;
+    margin: 0;
 }
 
 .Dwnload_WP_Settings_Api__menu li > a[data-tab-id] {
-    border-bottom: 1px solid #dedede;
-    box-shadow: 0 1px 0 #fff;
-    color: #555;
+    border-radius: 4px;
+    box-shadow: inset 3px 0 0 transparent;
+    color: #1e1e1e;
     display: block;
-    padding: .8rem 1.15rem;
+    padding: 8px 12px;
     text-decoration: none;
-    transition: background-color 400ms;
+    transition: background-color 150ms ease-in-out, box-shadow 150ms ease-in-out;
 }
 
 .Dwnload_WP_Settings_Api__menu li > a[data-tab-id]:hover {
-    background-color: #F5F5F5FF;
-    color: #222;
+    background-color: rgba(0, 0, 0, 0.04);
+    color: var(--dwnload-accent);
+}
+
+.Dwnload_WP_Settings_Api__menu li > a[data-tab-id]:focus {
+    box-shadow: 0 0 0 var(--wp-admin-border-width-focus, 2px) var(--dwnload-accent);
+    outline: 2px solid transparent;
 }
 
 .Dwnload_WP_Settings_Api__menu li > a[data-tab-id].active {
-    background-color: #fcfcfc;
-    font-weight: bold;
+    background-color: var(--dwnload-card-bg);
+    box-shadow: inset 3px 0 0 var(--dwnload-accent);
+    color: var(--dwnload-accent);
+    font-weight: 600;
 }
 
 /************ MAIN ***************/
 .Dwnload_WP_Settings_Api__body {
-    background: none repeat scroll 0 0 #fcfcfc;
-    border: 1px solid #dedede;
-    border-left: none;
-    border-right-color: #d8d8d8;
-    box-shadow: 0 1px 0 #fff inset;
-    margin: 0 20px 0 221px;
-    padding: .8rem 1.5rem;
-    position: relative;
-    z-index: 1;
+    background-color: var(--dwnload-card-bg);
+    border: 1px solid var(--dwnload-border);
+    border-radius: var(--dwnload-radius);
+    grid-area: body;
+    margin-right: calc(var(--dwnload-space) * 1.5);
+    margin-top: calc(var(--dwnload-space) * 1.5);
+    min-width: 0;
+    padding: 0 calc(var(--dwnload-space) * 1.5) 8px;
 }
 
-.Dwnload_WP_Settings_Api__body > .group {
-    display: none;
-}
-
-.no-js .Dwnload_WP_Settings_Api__body > .group {
-    display: block;
-}
-
-.Dwnload_WP_Settings_Api__container .Dwnload_WP_Settings_Api__body h3 {
-    border-bottom: 1px solid #e7e7e7;
-    line-height: 2rem;
-    margin-top: 0;
+.Dwnload_WP_Settings_Api__body h2 {
+    border-bottom: 1px solid var(--dwnload-border);
+    font-size: 1.3em;
+    margin: 0;
+    padding: calc(var(--dwnload-space) * 1.25) 0 12px;
 }
 
 .Dwnload_WP_Settings_Api__body .form-table {
     clear: none;
-    margin-top: 0 !important;
+    margin-top: 0;
 }
 
 .Dwnload_WP_Settings_Api__body .form-table th {
-    font-weight: 400;
-    min-width: 150px; /* Set a minimum */
+    font-weight: 500;
+    min-width: 150px;
 }
 
 .Dwnload_WP_Settings_Api__body .form-table th h4 {
+    font-size: 1.2rem;
     font-weight: 600;
-    font-size: 1.20rem;
     margin: 0.95rem 0;
 }
 
-p.style-pack-img-wrapper img {
-    height: auto;
-    max-width: 640px;
-    width: 100%;
-}
-
-/* CALLBACKS */
-.Dwnload_WP_Settings_Api__body .checkbox-wrap {
-    display: inline-block;
-    float: left;
-    margin: 0 35px 0 0;
-    position: relative;
-}
-
-.Dwnload_WP_Settings_Api__body .Dwnload_WP_Settings_Api__colorpicker {
-    position: relative;
-}
-
-.Dwnload_WP_Settings_Api__body .Dwnload_WP_Settings_Api__colorpicker * {
-    transition: none;
-}
-
-.Dwnload_WP_Settings_Api__body .wp-picker-container {
-    float: left;
-    margin-right: 10px;
-}
-
-.Dwnload_WP_Settings_Api__body .Dwnload_WP_Settings_Api__colorpicker .checkbox-wrap {
-    float: left;
-}
-
-.Dwnload_WP_Settings_Api__body .Dwnload_WP_Settings_Api__colorpicker .checkbox-wrap > input {
-    float: none;
+.Dwnload_WP_Settings_Api__body p.submit {
+    border-top: 1px solid var(--dwnload-border);
+    margin-top: 8px;
+    padding: var(--dwnload-space) 0 8px;
 }
 
 .Dwnload_WP_Settings_Api__container select {
     min-width: 120px;
 }
 
-.Dwnload_WP_Settings_Api__body .img-wrapper {
-    height: auto;
-    margin: 10px 0;
-    width: 100%;
+/* FIELDS */
+.Dwnload_WP_Settings_Api__body .wp-picker-container {
+    margin-right: 8px;
 }
 
-.Dwnload_WP_Settings_Api__body .img-wrapper img {
-    border: 1px solid #aaa;
-    box-shadow: 0 0 2px 0 #BFBFBF;
+.Dwnload_WP_Settings_Api__body .FieldType__file_preview img {
+    border: 1px solid var(--dwnload-border);
+    border-radius: 4px;
     height: auto;
-    width: 250px;
-}
-
-.Dwnload_WP_Settings_Api__body .img-wrapper a {
-    display: block;
+    margin-top: 8px;
+    max-width: 250px;
 }
 
 .FieldType_repeater > div[data-repeatable] {
-    background: rgba(0, 0, 0, 0.05);
-    padding: calc(1.75%);
-    border: 1px solid rgba(0, 0, 0, 0.05);
-    margin: 0 0 15px 0;
+    background-color: #f6f7f7;
+    border: 1px solid var(--dwnload-border);
+    border-radius: 4px;
+    margin: 0 0 var(--dwnload-space);
+    padding: 12px var(--dwnload-space);
 }
 
 .FieldType_repeater__header {
     clear: both;
-    background: rgba(0, 0, 0, 0.15);
+    margin: 0 0 8px;
+    overflow: hidden;
 }
 
 .FieldType_repeater__header a[data-remove] {
-    color: darkred;
+    color: #cc1818;
 }
 
 .FieldType_repeater > div[data-repeatable]:first-of-type a[data-remove] {
@@ -276,85 +287,49 @@ p.style-pack-img-wrapper img {
     visibility: hidden;
 }
 
-@media screen and (max-width: 600px) {
+/************ SMALL SCREENS ***************/
+@media screen and (max-width: 782px) {
+    .Dwnload_WP_Settings_Api__container {
+        grid-template-areas:
+            "header"
+            "notices"
+            "sticky"
+            "sidebar"
+            "body";
+        grid-template-columns: minmax(0, 1fr);
+        margin-left: -10px;
+    }
+
+    .Dwnload_WP_Settings_Api__header,
+    .Dwnload_WP_Settings_Api__notices,
+    .Dwnload_WP_Settings_Api__sticky .wrap {
+        padding-left: var(--dwnload-space);
+        padding-right: var(--dwnload-space);
+    }
+
+    .Dwnload_WP_Settings_Api__sticky {
+        top: var(--wp-admin--admin-bar--height, 46px);
+    }
+
     .Dwnload_WP_Settings_Api__sidebar {
-        float: none;
-        width: 100%;
+        margin: var(--dwnload-space) var(--dwnload-space) 0;
     }
 
     .Dwnload_WP_Settings_Api__body {
-        float: none;
-        margin-left: 0;
-    }
-}
-
-/* SECTIONS  */
-.section {
-    clear: both;
-    padding: 0;
-    margin: 0;
-}
-
-.section * {
-    box-sizing: border-box;
-}
-
-/* COLUMN SETUP  */
-.col {
-    display: block;
-    float: left;
-    margin: 1% 0 1% 1.6%;
-}
-
-.col:nth-child(3n+1) {
-    clear: both;
-    margin-left: 0;
-}
-
-/* GRID OF TWO */
-.span_2_of_2 {
-    width: 100%;
-}
-
-.span_1_of_2 {
-    width: 50%;
-}
-
-/*  GRID OF THREE  */
-.span_3_of_3 {
-    width: 100%;
-}
-
-.span_2_of_3 {
-    width: 66.1%;
-}
-
-.span_1_of_3 {
-    width: 32.2%;
-}
-
-/* GO FULL WIDTH AT LESS THAN 480 PIXELS */
-@media only screen and (max-width: 762px) {
-    .col {
-        margin: 1% 0 1em;
-    }
-}
-
-/*  GO FULL WIDTH AT LESS THAN 480 PIXELS */
-@media only screen and (max-width: 480px) {
-    .span_1_of_2 {
-        width: 100%;
+        margin: var(--dwnload-space) var(--dwnload-space) 0;
     }
 
-    .span_3_of_3 {
-        width: 100%;
+    /* The section menu becomes a scrollable row of tabs. */
+    .Dwnload_WP_Settings_Api__menu {
+        flex-direction: row;
+        overflow-x: auto;
     }
 
-    .span_2_of_3 {
-        width: 100%;
+    .Dwnload_WP_Settings_Api__menu li > a[data-tab-id] {
+        white-space: nowrap;
     }
 
-    .span_1_of_3 {
-        width: 100%;
+    .Dwnload_WP_Settings_Api__menu li > a[data-tab-id].active {
+        box-shadow: inset 0 -3px 0 var(--dwnload-accent);
     }
 }

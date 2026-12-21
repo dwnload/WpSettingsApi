@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 # UNRELEASED
 
+- Restyle the settings page: CSS grid layout, WordPress design tokens and the admin color scheme accent, a sticky bar that sticks (and hides when empty), an `h1` page title, and a tab row on small screens. Remove unused CSS (including the `.section`/`.col`/`.span_*` grid).
 - Show notices hooked into `SETTINGS_STICKY_ADMIN_NOTICE` (they were hidden), and lay the sticky bar out with flexbox so its notices sit beside the Save button and wrap under it on narrow screens.
 - Avoid fatal errors when another plugin bundles an older copy of this package (guard calls to 4.0-only methods).
 - Add network (multisite) settings pages: `PluginSettings::NETWORK`, `Options::getNetworkOption()`.

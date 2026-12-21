@@ -13,7 +13,7 @@ if (!($this instanceof WpSettingsApi)) {
     <div class="Dwnload_WP_Settings_Api__container">
 
         <div class="Dwnload_WP_Settings_Api__header">
-            <h3><?php echo esc_html(get_admin_page_title()); ?></h3>
+            <h1><?php echo esc_html(get_admin_page_title()); ?></h1>
             <span><?php echo esc_html($this->getPluginInfo()->getVersion()); ?></span>
             <div>
                 <?php
@@ -29,7 +29,10 @@ title="WP Settings API version &ldquo;%s&rdquo;" target="_blank">dwnload</a></st
         </div><!-- .Dwnload_WP_Settings_Api__header -->
 
         <div class="Dwnload_WP_Settings_Api__notices">
-            <h2></h2>
+            <?php
+            // Core's common.js moves admin notices to just after this marker.
+            ?>
+            <hr class="wp-header-end">
             <?php
             // Network Admin doesn't print settings errors for us (wp-admin/options-head.php is site-only).
             if (method_exists($this, 'isNetworkPage') && $this->isNetworkPage()) {
