@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 # UNRELEASED
 
+- Show notices hooked into `SETTINGS_STICKY_ADMIN_NOTICE` (they were hidden), and lay the sticky bar out with flexbox so its notices sit beside the Save button and wrap under it on narrow screens.
 - Avoid fatal errors when another plugin bundles an older copy of this package (guard calls to 4.0-only methods).
 - Add network (multisite) settings pages: `PluginSettings::NETWORK`, `Options::getNetworkOption()`.
 - Add a `secret` field type backed by the WordPress 7.2 Secrets API (falls back to obfuscated option storage).
