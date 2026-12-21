@@ -130,15 +130,16 @@ data-key="%8$s">Remove</a></div>',
         );
 
         $output = '<ul>';
-        if (is_array($value)) {
+        if (is_array($value) && $value !== []) {
             foreach ($value as $key => $val) {
                 $output .= "<li data-repeatable='$key'>";
                 $output .= $getInputField($val, $key);
                 $output .= '</li>';
             }
         } else {
+            // One row to type in (and for "Add" to copy), also when every value was removed.
             $output .= "<li data-repeatable='0'>";
-            $output .= $getInputField($value, 0);
+            $output .= $getInputField(is_array($value) ? '' : $value, 0);
             $output .= '</li>';
         }
 
