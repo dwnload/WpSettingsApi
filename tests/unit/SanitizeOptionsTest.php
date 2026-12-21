@@ -72,7 +72,7 @@ class SanitizeOptionsTest extends TestCase
         $this->assertSame("Line one\nLine two\n\nLine four", $options['notes']);
         $this->assertSame("custom:a\nb", $options['custom']);
         $this->assertSame(
-            '<p>Hi <strong>there</strong> <a href="https://example.com">link</a></p>alert(1)',
+            '<p>Hi <strong>there</strong> <a href="https://example.com">link</a></p>',
             $options['content']
         );
     }
