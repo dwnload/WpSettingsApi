@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 # UNRELEASED
 
+- Wysiwyg fields use a valid `wp_editor()` ID: lowercase letters, digits and underscores (`section_field`; it was `section-field`, keeping hyphens, brackets and uppercase). The input name is unchanged, so saved values aren't affected.
 - The section menu prints from one `SETTINGS_SETTINGS_SIDEBARS` callback (priority 0): sidebar boxes hooked at the default priority landed inside the menu list once a page had 5+ sections, and with 21+ sections the extra tabs printed after the list.
 - Field markup fixes: color fields keep the field's own CSS classes (they were replaced by `color-picker`) and no longer change the registered field; multiselects drop their invalid `size="regular"` attribute; datetime and text array fields no longer rewrite their type name inside values and descriptions; text array rows get unique IDs (`section[field][n]`).
 - Repeater fields: `datetime-local` sub-fields work (they showed the "isn't supported" note, since `SettingField::getType()` returns `datetimeLocal`) and title their row. Add `Repeater::isTitleType()`.
