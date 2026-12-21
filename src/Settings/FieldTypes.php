@@ -814,7 +814,7 @@ value="%5$s"%6$s></div>',
 
             $sub = (clone $sub_field)->setSectionId($base);
             $value = $row === null ? $sub_field->getDefault() : ($row[$sub_field->getName()] ?? '');
-            if ($title === '' && is_scalar($value) && in_array($sub->getType(), Repeater::TITLE_TYPES, true)) {
+            if ($title === '' && is_scalar($value) && Repeater::isTitleType($sub->getType())) {
                 $title = (string)$value;
             }
 

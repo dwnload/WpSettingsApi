@@ -226,8 +226,8 @@
   function initRepeaters () {
     const INDEX_PLACEHOLDER = '__INDEX__'
     const REPEATER_EVENT = 'dwnload-wp-settings-api:repeater'
-    // Sub-field types whose value titles a row (Repeater::TITLE_TYPES).
-    const TITLE_TYPES = ['text', 'email', 'url', 'number', 'date', 'datetime-local', 'textarea']
+    // Sub-field types whose value titles a row (Repeater::TITLE_TYPES, as SettingField::getType() returns them).
+    const TITLE_TYPES = ['text', 'email', 'url', 'number', 'date', 'datetimeLocal', 'textarea']
     const titleSelector = TITLE_TYPES
       .map((type) => '.FieldType_repeater__field--' + type + ' :is(input, textarea)')
       .join(', ')
