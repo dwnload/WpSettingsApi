@@ -70,6 +70,8 @@ versions, can be loaded in one request** (see [Mixed copies](#mixed-copies-of-th
 - **Assets**: loaded from jsDelivr (`dwnload/wpSettingsApi@<VERSION>`) with SRI when the installed version matches
   `VERSION`, or locally with the `use_local_scripts` filter. The color picker and media library only load on pages
   with those field types (`load_color_picker`, `load_media` filters).
+  Every tag has `data-wp-settings-api-plugin`/`-source`/`-version` attributes naming the page's plugin and the
+  running copy of the package.
 - **Admin UI**: CSS grid layout using WordPress design tokens; accessible tabs (ARIA, arrow keys, URL hash, remembered
   per page); the sticky bar shows only when a notice or hooked item is in it.
 
