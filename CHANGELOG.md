@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 # UNRELEASED
 
+- Rewrite the media uploader without jQuery: file fields can pick any file type (only image fields are limited to images), the current file is pre-selected, labels are translatable, the preview updates and a `change` event fires after picking, and each button reuses its media modal.
 - Rewrite `admin.js` without jQuery: accessible tabs (ARIA, arrow keys), the open section in the URL hash, a remembered tab per settings page, no flash of every section on load, a `dwnload-wp-settings-api:tab` event, and fixes for text array "Remove" (it removed that row from every field) and repeater clones (they lost checkbox/radio values).
 - Restyle the settings page: CSS grid layout, WordPress design tokens and the admin color scheme accent, a sticky bar that sticks (and hides when empty), an `h1` page title, and a tab row on small screens. Remove unused CSS (including the `.section`/`.col`/`.span_*` grid).
 - Show notices hooked into `SETTINGS_STICKY_ADMIN_NOTICE` (they were hidden), and lay the sticky bar out with flexbox so its notices sit beside the Save button and wrap under it on narrow screens.
