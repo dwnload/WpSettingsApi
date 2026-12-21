@@ -45,14 +45,12 @@ use function method_exists;
 use function network_admin_url;
 use function register_setting;
 use function sanitize_text_field;
-use function sanitize_textarea_field;
 use function set_transient;
 use function sprintf;
 use function TheFrosty\WpUtilities\getRequest;
 use function update_site_option;
 use function wp_die;
 use function wp_get_referer;
-use function wp_kses_post;
 use function wp_safe_redirect;
 use function wp_unslash;
 
@@ -492,12 +490,13 @@ class WpSettingsApi extends AbstractHookProvider
                     return $field->getSanitizeCallback();
                 }
 
-                // sanitize_text_field() would strip textareas' line breaks and wysiwyg fields' HTML.
-                return match ($field->getType()) {
-                    FieldTypes::FIELD_TYPE_TEXTAREA => sanitize_textarea_field(...),
-                    FieldTypes::FIELD_TYPE_WYSIWYG => wp_kses_post(...),
-                    default => false,
-                };
+                // Sanitize by the field's type (text and other types go through sanitize_text_field()).
+                // Sanitize may come from an older copy of this package (bundled by another plugin) without it.
+                if (method_exists(Sanitize::class, 'sanitizeType')) {
+                    return static fn(mixed $value): mixed => Sanitize::sanitizeType($field, $value);
+                }
+
+                return false;
             }
         }
 
