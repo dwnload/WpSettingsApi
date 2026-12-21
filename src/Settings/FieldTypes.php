@@ -33,7 +33,6 @@ use function preg_match;
 use function selected;
 use function sprintf;
 use function str_replace;
-use function stripslashes;
 use function wp_editor;
 use function wp_get_attachment_image;
 use function wp_kses_post;
@@ -611,7 +610,7 @@ value="%3$s"%4$s>',
             $field->getSize(),
             $field->getSectionId(),
             $field->getId(),
-            esc_textarea(stripslashes((string) $value)),
+            esc_textarea((string)$value),
             $this->getExtraFieldParams($args)
         );
         $output .= '</div>';

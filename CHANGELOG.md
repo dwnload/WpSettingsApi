@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 # UNRELEASED
 
+- Textarea fields keep their backslashes: they were stripped when shown (`stripslashes()` on a value WordPress had already unslashed), so saving the form again removed them.
 - Wysiwyg fields keep their HTML when saved (it was stripped by `sanitize_text_field()`); they now use `wp_kses_post()` unless the field has its own sanitize callback.
 - Textarea fields keep their line breaks when saved (they went through `sanitize_text_field()`); they now use `sanitize_textarea_field()` unless the field has its own sanitize callback.
 - Repeater fields (part 3, JavaScript): add rows from the template (with color pickers started in them), remove, move up/down, collapse, and live row titles; a `dwnload-wp-settings-api:repeater` event. Repeater fields now work end to end.
