@@ -117,6 +117,21 @@ class Sanitize
     }
 
     /**
+     * Sanitize method for "repeater" fields: each row's sub-fields are sanitized by their own callback or
+     * their type, empty rows are dropped, and rows are re-indexed (see Repeater::sanitizeRows()).
+     * @param mixed $value The submitted rows.
+     * @param array $options
+     * @param string $option_slug
+     * @return array<int, array<string, mixed>>
+     */
+    public static function sanitizeRepeater(mixed $value, array $options, string $option_slug): array
+    {
+        $field = self::getField($option_slug);
+
+        return $field === null ? [] : Repeater::sanitizeRows($field, $value);
+    }
+
+    /**
      * Register a settings error for a secret field.
      * @param string $section_id
      * @param string $option_slug
@@ -143,6 +158,16 @@ class Sanitize
      */
     private static function getSectionId(string $option_slug): string
     {
+        return self::getField($option_slug)?->getSectionId() ?? '';
+    }
+
+    /**
+     * Gets the registered field for an option key.
+     * @param string $option_slug
+     * @return SettingField|null
+     */
+    private static function getField(string $option_slug): ?SettingField
+    {
         // Iterate over registered fields and see if we can find proper callback.
         foreach (FieldManager::getFields() as $fields) {
             /**
@@ -150,12 +175,12 @@ class Sanitize
              * @var SettingField $field
              */
             foreach ($fields as $field) {
-                if ($field->getName() === $option_slug) {
-                    return $field->getSectionId();
+                if ($field instanceof SettingField && $field->getName() === $option_slug) {
+                    return $field;
                 }
             }
         }
 
-        return '';
+        return null;
     }
 }

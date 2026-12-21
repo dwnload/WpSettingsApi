@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 # UNRELEASED
 
+- Repeater fields (part 1, data): rows are stored as `section[repeater][0][sub_field]` and sanitized per sub-field (its own sanitize callback, or by type), empty rows are dropped. Add `Options::getRepeaterRows()`.
 - Load the color picker and the media library only on settings pages that have color or file/image fields (`dwnload/wp_settings_api/load_color_picker` and `load_media` filters to override). Ship wp-color-picker-alpha 3.0.4 unchanged from upstream with its minified build, and register it as 3.0.4 (it said 3.0.3).
 - Rewrite the media uploader without jQuery: file fields can pick any file type (only image fields are limited to images), the current file is pre-selected, labels are translatable, the preview updates and a `change` event fires after picking, and each button reuses its media modal.
 - Rewrite `admin.js` without jQuery: accessible tabs (ARIA, arrow keys), the open section in the URL hash, a remembered tab per settings page, no flash of every section on load, a `dwnload-wp-settings-api:tab` event, and fixes for text array "Remove" (it removed that row from every field) and repeater clones (they lost checkbox/radio values).
