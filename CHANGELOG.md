@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 # UNRELEASED
 
+- Repeater fields (part 3, JavaScript): add rows from the template (with color pickers started in them), remove, move up/down, collapse, and live row titles; a `dwnload-wp-settings-api:repeater` event. Repeater fields now work end to end.
 - Repeater fields (part 2, rendering): rows render their sub-fields with the normal field renderers (names `section[repeater][n][sub_field]`), as cards titled by their first text value with move/remove buttons, plus a `<template>` row for "Add row" and a note for unsupported sub-field types. Field renderers accept a `SettingField::VALUE` arg instead of reading the option.
 - Repeater fields (part 1, data): rows are stored as `section[repeater][0][sub_field]` and sanitized per sub-field (its own sanitize callback, or by type), empty rows are dropped. Add `Options::getRepeaterRows()`.
 - Load the color picker and the media library only on settings pages that have color or file/image fields (`dwnload/wp_settings_api/load_color_picker` and `load_media` filters to override). Ship wp-color-picker-alpha 3.0.4 unchanged from upstream with its minified build, and register it as 3.0.4 (it said 3.0.3).
