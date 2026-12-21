@@ -176,6 +176,8 @@
         row.dataset.repeatable = key
         row.querySelectorAll('input').forEach((input) => {
           input.value = ''
+          // Each row's input ID ends with its key: section[field][key].
+          input.id = input.id.replace(/\[[^[\]]*\]$/, '[' + key + ']')
         })
         row.querySelectorAll('a[data-key]').forEach((link) => {
           link.dataset.key = key
