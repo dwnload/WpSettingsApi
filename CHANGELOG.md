@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 # UNRELEASED
 
+- Bump `WpSettingsApi::VERSION` to 4.3.0 (it picks the jsDelivr tag the admin assets load from, so tag `v4.3.0` with this release).
+- Add `AGENTS.md`: how the package works, its conventions, commands, PR workflow and a log of the 4.x work.
 - Don't fatal on malformed settings submissions: a section posted as a string (or other non-array) keeps its stored settings instead of a `TypeError`, and numeric keys (`section[0]`) are sanitized like other keys instead of a `TypeError` in `getSanitizeCallback()`. An empty submission still saves an empty section.
 - Wysiwyg fields use a valid `wp_editor()` ID: lowercase letters, digits and underscores (`section_field`; it was `section-field`, keeping hyphens, brackets and uppercase). The input name is unchanged, so saved values aren't affected.
 - Apply the `dwnload/wp_settings_api/options_page_slug` filter wherever the admin page slug is used: the network settings save now redirects back to the filtered page (it used the menu slug), and `isCurrentMenuSlug()` matches either slug. Add `WpSettingsApi::getPageSlug()` and the `FILTER_OPTIONS_PAGE_SLUG` constant; the filter now also gets the `PluginSettings`. Sections, hook names and the network save action stay keyed by the menu slug.
