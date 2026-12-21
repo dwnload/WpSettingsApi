@@ -69,12 +69,22 @@ class Repeater
 
     /**
      * Can a field of this type be used inside a repeater row?
-     * @param string $type
+     * @param string $type A field type, as set (`datetime-local`) or as SettingField::getType() returns it.
      * @return bool
      */
     public static function isSupported(string $type): bool
     {
-        return in_array($type, self::SUPPORTED_TYPES, true);
+        return self::hasType($type, self::SUPPORTED_TYPES);
+    }
+
+    /**
+     * Does a sub-field of this type title its row?
+     * @param string $type A field type, as set (`datetime-local`) or as SettingField::getType() returns it.
+     * @return bool
+     */
+    public static function isTitleType(string $type): bool
+    {
+        return self::hasType($type, self::TITLE_TYPES);
     }
 
     /**
@@ -210,5 +220,26 @@ class Repeater
         }
 
         return true;
+    }
+
+    /**
+     * Is the type in the list? Both are compared the way SettingField::getType() returns types.
+     * @param string $type
+     * @param string[] $types
+     * @return bool
+     */
+    private static function hasType(string $type, array $types): bool
+    {
+        return in_array(self::normalizeType($type), array_map(self::normalizeType(...), $types), true);
+    }
+
+    /**
+     * A field type the way SettingField::getType() returns it (`datetime-local` is `datetimeLocal`).
+     * @param string $type
+     * @return string
+     */
+    private static function normalizeType(string $type): string
+    {
+        return new SettingField()->setType($type)->getType();
     }
 }
