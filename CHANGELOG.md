@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 # UNRELEASED
 
+- Apply the `dwnload/wp_settings_api/options_page_slug` filter wherever the admin page slug is used: the network settings save now redirects back to the filtered page (it used the menu slug), and `isCurrentMenuSlug()` matches either slug. Add `WpSettingsApi::getPageSlug()` and the `FILTER_OPTIONS_PAGE_SLUG` constant; the filter now also gets the `PluginSettings`. Sections, hook names and the network save action stay keyed by the menu slug.
 - The section menu prints from one `SETTINGS_SETTINGS_SIDEBARS` callback (priority 0): sidebar boxes hooked at the default priority landed inside the menu list once a page had 5+ sections, and with 21+ sections the extra tabs printed after the list.
 - Field markup fixes: color fields keep the field's own CSS classes (they were replaced by `color-picker`) and no longer change the registered field; multiselects drop their invalid `size="regular"` attribute; datetime and text array fields no longer rewrite their type name inside values and descriptions; text array rows get unique IDs (`section[field][n]`).
 - Repeater fields: `datetime-local` sub-fields work (they showed the "isn't supported" note, since `SettingField::getType()` returns `datetimeLocal`) and title their row. Add `Repeater::isTitleType()`.
