@@ -5,17 +5,20 @@ declare(strict_types=1);
 namespace Dwnload\WpSettingsApi\Api;
 
 use Dwnload\WpSettingsApi\Settings\SectionManager;
-use function absint;
 use function array_key_exists;
 use function get_option;
 use function get_site_option;
+use function intdiv;
 use function is_array;
+use function is_scalar;
 use function is_string;
+use function max;
+use function mb_strlen;
+use function mb_substr;
 use function method_exists;
+use function min;
 use function str_contains;
 use function str_repeat;
-use function strlen;
-use function substr;
 
 /**
  * Class Options
@@ -23,6 +26,21 @@ use function substr;
  */
 class Options
 {
+
+    /**
+     * The character obfuscated values are masked with.
+     */
+    public const string OBFUSCATE_CHARACTER = '*';
+
+    /**
+     * The fewest mask characters in an obfuscated value; isObfuscated() looks for this many in a row.
+     */
+    public const int OBFUSCATE_MIN_MASK = 4;
+
+    /**
+     * At most this share of an obfuscated value is shown (1 / 4), so short values stay hidden.
+     */
+    public const int OBFUSCATE_VISIBLE_DIVISOR = 4;
 
     /**
      * Get the value of a settings field
@@ -119,11 +137,14 @@ class Options
 
     /**
      * Get the obfuscated option value.
+     * At most `$len` characters (and never more than a quarter of the value) are left visible at the end, and
+     * at least `OBFUSCATE_MIN_MASK` mask characters are always added, so isObfuscated() recognizes the
+     * masked value when the form is saved unchanged.
      * @param string $option_key Settings field key name in the section option array.
      * @param string $section_id The Section object ID the option belongs too.
      * @param mixed $default (Optional) Default value if option is not found.
      *                          Defaults to an empty string.
-     * @param int $len (Optional) The Length of the un-obfuscated string. Defaults to `6`.
+     * @param int $len (Optional) The most characters to leave un-obfuscated. Defaults to `6`.
      * @return mixed|string
      */
     public static function getObfuscatedOption(
@@ -134,11 +155,16 @@ class Options
     ): mixed {
         $value = self::getOption($option_key, $section_id, $default);
 
-        if (!empty($value)) {
-            return str_repeat('*', absint(strlen((string)$value) - $len)) . substr((string)$value, -$len, $len);
+        if (empty($value) || !is_scalar($value)) {
+            return $value;
         }
 
-        return $value;
+        $value = (string)$value;
+        $length = mb_strlen($value);
+        $visible = max(0, min($len, intdiv($length, self::OBFUSCATE_VISIBLE_DIVISOR)));
+
+        return str_repeat(self::OBFUSCATE_CHARACTER, max($length - $visible, self::OBFUSCATE_MIN_MASK)) .
+            mb_substr($value, $length - $visible);
     }
 
     /**
@@ -148,7 +174,7 @@ class Options
      */
     public static function isObfuscated(string $value): bool
     {
-        return str_contains($value, '****');
+        return str_contains($value, str_repeat(self::OBFUSCATE_CHARACTER, self::OBFUSCATE_MIN_MASK));
     }
 
     /**

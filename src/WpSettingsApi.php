@@ -45,14 +45,12 @@ use function method_exists;
 use function network_admin_url;
 use function register_setting;
 use function sanitize_text_field;
-use function sanitize_textarea_field;
 use function set_transient;
 use function sprintf;
 use function TheFrosty\WpUtilities\getRequest;
 use function update_site_option;
 use function wp_die;
 use function wp_get_referer;
-use function wp_kses_post;
 use function wp_safe_redirect;
 use function wp_unslash;
 
@@ -305,7 +303,7 @@ class WpSettingsApi extends AbstractHookProvider
             register_setting(
                 $section->getId(),
                 $section->getId(),
-                fn($options): array => $this->sanitizeOptionsArray($options)
+                fn($options): array => $this->sanitizeOptionsArray($options, $section->getId())
             );
         }
     }
@@ -383,9 +381,10 @@ class WpSettingsApi extends AbstractHookProvider
     /**
      * Sanitize callback for Settings API
      * @param mixed $options
+     * @param string $section_id The section being saved (fields in other sections can share a name).
      * @return array
      */
-    private function sanitizeOptionsArray(mixed $options): array
+    private function sanitizeOptionsArray(mixed $options, string $section_id = ''): array
     {
         if (empty($options)) {
             return (array)$options;
@@ -398,7 +397,7 @@ class WpSettingsApi extends AbstractHookProvider
         do_action(self::ACTION_PREFIX . 'before_sanitize_options', $options);
 
         foreach ($options as $option_slug => $option_value) {
-            $sanitize_callback = $this->getSanitizeCallback($option_slug);
+            $sanitize_callback = $this->getSanitizeCallback($option_slug, $section_id);
 
             // If callback is set, call it.
             if (!empty($sanitize_callback)) {
@@ -407,8 +406,15 @@ class WpSettingsApi extends AbstractHookProvider
                  * @param mixed $option_value
                  * @param array $options
                  * @param string $option_slug
+                 * @param string $section_id
                  */
-                $options[$option_slug] = call_user_func($sanitize_callback, $option_value, $options, $option_slug);
+                $options[$option_slug] = call_user_func(
+                    $sanitize_callback,
+                    $option_value,
+                    $options,
+                    $option_slug,
+                    $section_id
+                );
                 continue;
             }
 
@@ -430,16 +436,20 @@ class WpSettingsApi extends AbstractHookProvider
     /**
      * Get sanitation callback for given option slug
      * @param string $option_slug option slug
+     * @param string $section_id Only look in this section (all sections when empty).
      * @return callable|bool|string Boolean if no callback exists or Callable method
      */
-    private function getSanitizeCallback(string $option_slug = ''): callable|bool|string
+    private function getSanitizeCallback(string $option_slug = '', string $section_id = ''): callable|bool|string
     {
         if (empty($option_slug)) {
             return false;
         }
 
+        $all_fields = FieldManager::getFields();
+        $sections = $section_id === '' ? $all_fields : [$section_id => $all_fields[$section_id] ?? []];
+
         // Iterate over registered fields and see if we can find proper callback.
-        foreach (FieldManager::getFields() as $fields) {
+        foreach ($sections as $fields) {
             /**
              * Field object.
              * @var SettingField $field
@@ -480,12 +490,13 @@ class WpSettingsApi extends AbstractHookProvider
                     return $field->getSanitizeCallback();
                 }
 
-                // sanitize_text_field() would strip textareas' line breaks and wysiwyg fields' HTML.
-                return match ($field->getType()) {
-                    FieldTypes::FIELD_TYPE_TEXTAREA => sanitize_textarea_field(...),
-                    FieldTypes::FIELD_TYPE_WYSIWYG => wp_kses_post(...),
-                    default => false,
-                };
+                // Sanitize by the field's type (text and other types go through sanitize_text_field()).
+                // Sanitize may come from an older copy of this package (bundled by another plugin) without it.
+                if (method_exists(Sanitize::class, 'sanitizeType')) {
+                    return static fn(mixed $value): mixed => Sanitize::sanitizeType($field, $value);
+                }
+
+                return false;
             }
         }
 
