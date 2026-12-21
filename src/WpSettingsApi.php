@@ -80,6 +80,7 @@ class WpSettingsApi extends AbstractHookProvider
     public const string SETTINGS_ERRORS_TRANSIENT = 'settings_errors';
     public const int SETTINGS_ERRORS_EXPIRATION = 30;
     public const string OPTION_PAGE_FIELD = 'option_page';
+    public const string FILTER_OPTIONS_PAGE_SLUG = self::FILTER_PREFIX . 'options_page_slug';
 
     /**
      * WpSettingsApi constructor.
@@ -123,14 +124,29 @@ class WpSettingsApi extends AbstractHookProvider
     }
 
     /**
-     * Is the current instance's menu slug equal to the passed slug.
+     * Is the current instance's menu slug (or its filtered admin page slug, see getPageSlug()) equal to the
+     * passed slug.
      * @param string $menu_slug
      * @return bool
      * @since 3.6.1
      */
     public function isCurrentMenuSlug(string $menu_slug): bool
     {
-        return $this->getPluginInfo()->getMenuSlug() === $menu_slug;
+        return $this->getPluginInfo()->getMenuSlug() === $menu_slug || $this->getPageSlug() === $menu_slug;
+    }
+
+    /**
+     * Get the admin page slug (the `page` query arg of the settings page URL).
+     * It's the menu slug unless the `dwnload/wp_settings_api/options_page_slug` filter changes it. Sections,
+     * hook names and the network save action stay keyed by the menu slug.
+     * @return string
+     */
+    public function getPageSlug(): string
+    {
+        $menu_slug = $this->plugin_info->getMenuSlug();
+        $page_slug = apply_filters(self::FILTER_OPTIONS_PAGE_SLUG, $menu_slug, $this->plugin_info);
+
+        return is_string($page_slug) && $page_slug !== '' ? $page_slug : $menu_slug;
     }
 
     /**
@@ -200,7 +216,7 @@ class WpSettingsApi extends AbstractHookProvider
             esc_html($this->plugin_info->getPageTitle()),
             esc_html($this->plugin_info->getMenuTitle()),
             $this->getAppCap(),
-            apply_filters(self::FILTER_PREFIX . 'options_page_slug', $this->plugin_info->getMenuSlug()),
+            $this->getPageSlug(),
             function (): void {
                 $this->settingsHtml();
             },
@@ -361,7 +377,7 @@ class WpSettingsApi extends AbstractHookProvider
         $referer = wp_get_referer();
         $redirect = is_string($referer) && $referer !== '' ?
             $referer :
-            add_query_arg('page', $this->plugin_info->getMenuSlug(), network_admin_url(self::NETWORK_PARENT_SLUG));
+            add_query_arg('page', $this->getPageSlug(), network_admin_url(self::NETWORK_PARENT_SLUG));
         wp_safe_redirect(add_query_arg('settings-updated', 'true', $redirect));
         exit;
     }
