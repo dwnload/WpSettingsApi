@@ -35,6 +35,9 @@ class SettingField extends BaseModel
     public const string REPEATER_FIELDS = 'fields';
     public const string FIELD_OBJECT = self::class;
 
+    /** Args key: render the field with this value instead of the stored option (used by repeater rows). */
+    public const string VALUE = 'value';
+
     /**
      * The Fields description.
      * @var string|null $description

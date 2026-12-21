@@ -144,6 +144,36 @@ class RepeaterTest extends TestCase
     }
 
     /**
+     * Rows render through the normal field renderers with row-indexed names and the stored values,
+     * plus a template row and a note for unsupported sub-field types.
+     */
+    public function testRenderRows(): void
+    {
+        \update_option(self::SECTION_ID, [
+            self::FIELD_ID => [['name' => 'Ada', 'plan' => 'pro', 'active' => 'on', 'notes' => "One\nTwo"]],
+        ]);
+        $fields = FieldManager::getFields()[self::SECTION_ID];
+
+        \ob_start();
+        (new FieldTypes())->repeater([SettingField::FIELD_OBJECT => $fields[0]]);
+        $html = (string)\ob_get_clean();
+
+        $name = self::SECTION_ID . '[' . self::FIELD_ID . ']';
+        $this->assertMatchesRegularExpression(
+            '/name="' . preg_quote($name, '/') . '\\[0\\]\\[name\\]"\\s+value="Ada"/',
+            $html
+        );
+        $this->assertStringContainsString('<option value="pro" selected=\'selected\'>', $html);
+        $this->assertStringContainsString('name="' . $name . '[0][active]" value="on" checked=\'checked\'', $html);
+        $this->assertStringContainsString("One\nTwo</textarea>", $html);
+        $this->assertStringContainsString('<span class="FieldType_repeater__title">Ada</span>', $html);
+        $this->assertStringContainsString('name="' . $name . '[' . Repeater::INDEX_PLACEHOLDER . '][name]"', $html);
+        $this->assertStringContainsString('data-next-index="1"', $html);
+        $this->assertStringContainsString('isn&#039;t supported in repeaters', $html);
+        $this->assertStringNotContainsString('[0][bio]', $html);
+    }
+
+    /**
      * Options::getRepeaterRows() returns a list of rows.
      */
     public function testGetRepeaterRows(): void
