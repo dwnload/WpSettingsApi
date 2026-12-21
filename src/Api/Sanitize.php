@@ -290,7 +290,7 @@ class Sanitize
      */
     private static function getTypes(string ...$types): array
     {
-        return array_map(static fn(string $type): string => (new SettingField())->setType($type)->getType(), $types);
+        return array_map(static fn(string $type): string => new SettingField()->setType($type)->getType(), $types);
     }
 
     /**

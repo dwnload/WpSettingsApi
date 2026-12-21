@@ -45,14 +45,12 @@ use function method_exists;
 use function network_admin_url;
 use function register_setting;
 use function sanitize_text_field;
-use function sanitize_textarea_field;
 use function set_transient;
 use function sprintf;
 use function TheFrosty\WpUtilities\getRequest;
 use function update_site_option;
 use function wp_die;
 use function wp_get_referer;
-use function wp_kses_post;
 use function wp_safe_redirect;
 use function wp_unslash;
 
