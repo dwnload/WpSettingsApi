@@ -688,7 +688,6 @@ value="%3$s"%4$s>',
         echo $output; // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped
     }
 
-
     /**
      * Renders a html field.
      * @param array $args Array of Field object parameters
