@@ -305,7 +305,7 @@ class WpSettingsApi extends AbstractHookProvider
             register_setting(
                 $section->getId(),
                 $section->getId(),
-                fn($options): array => $this->sanitizeOptionsArray($options)
+                fn($options): array => $this->sanitizeOptionsArray($options, $section->getId())
             );
         }
     }
@@ -383,9 +383,10 @@ class WpSettingsApi extends AbstractHookProvider
     /**
      * Sanitize callback for Settings API
      * @param mixed $options
+     * @param string $section_id The section being saved (fields in other sections can share a name).
      * @return array
      */
-    private function sanitizeOptionsArray(mixed $options): array
+    private function sanitizeOptionsArray(mixed $options, string $section_id = ''): array
     {
         if (empty($options)) {
             return (array)$options;
@@ -398,7 +399,7 @@ class WpSettingsApi extends AbstractHookProvider
         do_action(self::ACTION_PREFIX . 'before_sanitize_options', $options);
 
         foreach ($options as $option_slug => $option_value) {
-            $sanitize_callback = $this->getSanitizeCallback($option_slug);
+            $sanitize_callback = $this->getSanitizeCallback($option_slug, $section_id);
 
             // If callback is set, call it.
             if (!empty($sanitize_callback)) {
@@ -407,8 +408,15 @@ class WpSettingsApi extends AbstractHookProvider
                  * @param mixed $option_value
                  * @param array $options
                  * @param string $option_slug
+                 * @param string $section_id
                  */
-                $options[$option_slug] = call_user_func($sanitize_callback, $option_value, $options, $option_slug);
+                $options[$option_slug] = call_user_func(
+                    $sanitize_callback,
+                    $option_value,
+                    $options,
+                    $option_slug,
+                    $section_id
+                );
                 continue;
             }
 
@@ -430,16 +438,20 @@ class WpSettingsApi extends AbstractHookProvider
     /**
      * Get sanitation callback for given option slug
      * @param string $option_slug option slug
+     * @param string $section_id Only look in this section (all sections when empty).
      * @return callable|bool|string Boolean if no callback exists or Callable method
      */
-    private function getSanitizeCallback(string $option_slug = ''): callable|bool|string
+    private function getSanitizeCallback(string $option_slug = '', string $section_id = ''): callable|bool|string
     {
         if (empty($option_slug)) {
             return false;
         }
 
+        $all_fields = FieldManager::getFields();
+        $sections = $section_id === '' ? $all_fields : [$section_id => $all_fields[$section_id] ?? []];
+
         // Iterate over registered fields and see if we can find proper callback.
-        foreach (FieldManager::getFields() as $fields) {
+        foreach ($sections as $fields) {
             /**
              * Field object.
              * @var SettingField $field
