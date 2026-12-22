@@ -192,7 +192,6 @@ div.notice:not(.Dwnload_WP_Settings_Api__notices > div.notice):not(.Dwnload_WP_S
 }
 
 .Dwnload_WP_Settings_Api__sidebar .postbox .inside li {
-    list-style: none;
     margin-bottom: 8px;
 }
 
