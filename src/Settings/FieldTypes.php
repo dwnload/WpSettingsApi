@@ -390,7 +390,8 @@ name="%1$s[%2$s][delete]" value="1"> %3$s</label>',
             '</div>',
             sprintf(
                 '<button class="button secondary wpMediaUploader" type="button" value="%1$s" data-title="%3$s"
-data-button="%4$s" data-library="%5$s" data-attachment-id="%6$d">%2$s</button></div>',
+data-button="%4$s" data-library="%5$s" data-attachment-id="%6$d">%2$s</button>
+<button class="button-link button-link-delete wpMediaRemove" type="button" aria-label="%7$s"%8$s>%9$s</button></div>',
                 esc_attr__('Browse media', 'wp-settings-api'),
                 esc_html__('Browse media', 'wp-settings-api'),
                 $is_image ?
@@ -400,7 +401,12 @@ data-button="%4$s" data-library="%5$s" data-attachment-id="%6$d">%2$s</button></
                     esc_attr__('Use this image', 'wp-settings-api') :
                     esc_attr__('Use this file', 'wp-settings-api'),
                 esc_attr($library_type),
-                $attachment_id
+                $attachment_id,
+                $is_image ?
+                    esc_attr__('Remove image', 'wp-settings-api') :
+                    esc_attr__('Remove file', 'wp-settings-api'),
+                empty($value) ? ' hidden' : '',
+                esc_html__('Remove', 'wp-settings-api')
             ),
             $output
         );
