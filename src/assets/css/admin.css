@@ -279,6 +279,22 @@ div.notice:not(.Dwnload_WP_Settings_Api__notices > div.notice):not(.Dwnload_WP_S
     margin-right: 8px;
 }
 
+.Dwnload_WP_Settings_Api__body .FieldType_file {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.Dwnload_WP_Settings_Api__body .wpMediaRemove {
+    min-height: 30px;
+}
+
+/* Core's button display would override the hidden attribute. */
+.Dwnload_WP_Settings_Api__body .wpMediaRemove[hidden] {
+    display: none;
+}
+
 .Dwnload_WP_Settings_Api__body .FieldType__file_preview img {
     border: 1px solid var(--dwnload-border);
     border-radius: 4px;

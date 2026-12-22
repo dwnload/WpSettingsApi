@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+# UNRELEASED
+
+- File and image fields have a Remove button, shown when the field has a value. The preview hides when the field is emptied or its URL is changed (it kept showing the old image), and comes back if the URL is restored.
+
 ## 4.3.1 - 2026-12-21
 
 - Script and style tags enqueued on a settings page say where they come from: `data-wp-settings-api-plugin` (the settings page's menu slug), `data-wp-settings-api-source` (the plugin whose bundled copy of this package is running) and `data-wp-settings-api-version`.

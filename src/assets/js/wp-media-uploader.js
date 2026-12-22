@@ -1,7 +1,8 @@
 /* global wp */
 /**
- * "Browse media" button for file and image fields.
- * Opens the WordPress media modal, writes the chosen file's URL to the field and updates its preview.
+ * "Browse media" and "Remove" buttons for file and image fields.
+ * Browse opens the WordPress media modal, writes the chosen file's URL to the field and updates its preview.
+ * Remove empties the field. The preview only shows while the field has the URL it's for.
  * Labels and the library filter come from the button's data attributes (set and translated in PHP).
  */
 (function () {
@@ -9,6 +10,58 @@
 
   // One media modal per button, created on first use.
   const frames = new WeakMap()
+  // The file each input's preview is for: its URL and attachment ID.
+  const files = new WeakMap()
+
+  /**
+   * The input and buttons of a file field.
+   *
+   * @param {Element} element Any element inside the field.
+   * @returns {?{input: HTMLInputElement, browse: HTMLButtonElement, remove: ?HTMLButtonElement}}
+   */
+  function getField (element) {
+    const field = element.closest('.FieldType_file')
+    const input = field ? field.querySelector('input') : null
+    const browse = field ? field.querySelector('button.wpMediaUploader') : null
+
+    return input && browse ? { input, browse, remove: field.querySelector('button.wpMediaRemove') } : null
+  }
+
+  /**
+   * Match the preview, the pre-selected attachment and the Remove button to the field's value. Emptying the field or
+   * typing another URL hides the preview; going back to the previewed URL (undo) shows it again.
+   *
+   * @param {{input: HTMLInputElement, browse: HTMLButtonElement, remove: ?HTMLButtonElement}} field
+   */
+  function syncField ({ input, browse, remove }) {
+    if (!files.has(input)) {
+      files.set(input, { url: input.defaultValue, id: browse.dataset.attachmentId || '0' })
+    }
+
+    const file = files.get(input)
+    const matches = input.value !== '' && input.value === file.url
+    browse.dataset.attachmentId = matches ? file.id : '0'
+
+    const preview = document.getElementById(input.id + '_preview')
+    if (preview) {
+      preview.hidden = !matches
+    }
+    if (remove) {
+      remove.hidden = input.value === ''
+    }
+  }
+
+  /**
+   * Set the field's value and let other scripts (and "unsaved changes" checks) know. The "input" event syncs the field.
+   *
+   * @param {HTMLInputElement} input
+   * @param {string} value
+   */
+  function setValue (input, value) {
+    input.value = value
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+  }
 
   /**
    * Show the chosen image under the field, or remove the preview for other files.
@@ -65,12 +118,9 @@
 
     frame.on('select', () => {
       const attachment = frame.state().get('selection').first().toJSON()
-      button.dataset.attachmentId = String(attachment.id)
-      input.value = attachment.url
-      // Let other scripts (and "unsaved changes" checks) know the value changed.
-      input.dispatchEvent(new Event('input', { bubbles: true }))
-      input.dispatchEvent(new Event('change', { bubbles: true }))
+      files.set(input, { url: attachment.url, id: String(attachment.id) })
       updatePreview(input, attachment)
+      setValue(input, attachment.url)
     })
 
     // Pre-select the current file when the modal opens.
@@ -90,32 +140,35 @@
   }
 
   document.addEventListener('click', (event) => {
-    const button = event.target.closest('button.wpMediaUploader')
-    if (!button || typeof wp === 'undefined' || typeof wp.media !== 'function') {
+    const button = event.target.closest('button.wpMediaUploader, button.wpMediaRemove')
+    const field = button ? getField(button) : null
+    if (!field) {
+      return
+    }
+
+    if (button === field.remove) {
+      event.preventDefault()
+      setValue(field.input, '')
+      // The Remove button is hidden now; keep focus in the field.
+      field.browse.focus()
+      return
+    }
+
+    if (typeof wp === 'undefined' || typeof wp.media !== 'function') {
       return
     }
     event.preventDefault()
 
-    const field = button.closest('.FieldType_file')
-    const input = field ? field.querySelector('input') : null
-    if (!input) {
-      return
-    }
-
     if (!frames.has(button)) {
-      frames.set(button, createFrame(button, input))
+      frames.set(button, createFrame(button, field.input))
     }
     frames.get(button).open()
   })
 
-  // A URL typed into the field no longer matches the remembered attachment.
   document.addEventListener('input', (event) => {
-    if (!event.isTrusted || !event.target.closest('.FieldType_file')) {
-      return
-    }
-    const button = event.target.closest('.FieldType_file').querySelector('button.wpMediaUploader')
-    if (button) {
-      button.dataset.attachmentId = '0'
+    const field = getField(event.target)
+    if (field && event.target === field.input) {
+      syncField(field)
     }
   })
 }())
