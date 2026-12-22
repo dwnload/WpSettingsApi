@@ -172,6 +172,10 @@ What was done, in order, so the reasoning behind the code is easy to find (PR nu
 | #175 | `options_page_slug` filter applied wherever the page URL is built (`getPageSlug()`). |
 | #176 | No fatal errors on non-array sections or numeric keys in a settings POST. |
 | #177 | Valid `wp_editor()` IDs for wysiwyg fields. |
+| #179 | wp-utilities `^4.0` only (3.11 has no `getRequest()`). |
+| #180 | `data-wp-settings-api-*` attributes naming the plugin and package copy on script/style tags. |
+| #182 | Remove button on file/image fields; previews follow the field's value. |
+| #183, #184 | Wider sidebar boxes; on small screens they come after the form. |
 
 ### Open items
 
