@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 # UNRELEASED
 
+- On small screens, sidebar boxes come after the settings form instead of between the tabs and the form. The `settings_sidebars` hook now runs after the form in the markup, and the section menu is no longer printed through it.
 - Sidebar boxes are wider (260px instead of 176px on windows from 1300px), with more padding and a larger `small` text size.
 - File and image fields have a Remove button, shown when the field has a value. The preview hides when the field is emptied or its URL is changed (it kept showing the old image), and comes back if the URL is restored.
 

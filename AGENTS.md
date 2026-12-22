@@ -73,7 +73,9 @@ versions, can be loaded in one request** (see [Mixed copies](#mixed-copies-of-th
   Every tag has `data-wp-settings-api-plugin`/`-source`/`-version` attributes naming the page's plugin and the
   running copy of the package.
 - **Admin UI**: CSS grid layout using WordPress design tokens; accessible tabs (ARIA, arrow keys, URL hash, remembered
-  per page); the sticky bar shows only when a notice or hooked item is in it.
+  per page); the sticky bar shows only when a notice or hooked item is in it. `settings_sidebars`
+  boxes come after the form in the markup (so phones show the form first); CSS grid puts them under the menu on wide
+  screens.
 
 ### Hooks (prefix `dwnload/wp_settings_api/`)
 

@@ -22,10 +22,9 @@ class SettingsNavTest extends TestCase
 
     private const string MENU_SLUG = 'wp-settings-api-nav-test';
     private const int SECTION_COUNT = 25;
-    private const string SIDEBAR_BOX = '<div class="sidebar-box"></div>';
 
     /**
-     * Register more sections than the old per-section priorities could fit before the closing tag.
+     * Register sections.
      */
     public function setUp(): void
     {
@@ -50,29 +49,23 @@ class SettingsNavTest extends TestCase
     }
 
     /**
-     * Every tab is inside the menu list, and a sidebar box hooked at the default priority comes after it.
+     * The menu is one list with every tab, printed directly rather than through the sidebar hook.
      */
-    public function testMenuIsOneListBeforeOtherSidebars(): void
+    public function testMenuIsOneList(): void
     {
-        \add_action(ActionHookName::SETTINGS_SETTINGS_SIDEBARS, static function (): void {
-            echo self::SIDEBAR_BOX; // phpcs:ignore WordPress.XSS.EscapeOutput.OutputNotEscaped
-        });
-
         $api = new WpSettingsApi(new PluginSettings(['menu_slug' => self::MENU_SLUG]));
+
+        \ob_start();
         // The view runs in the WpSettingsApi object (it uses $this), so the closure can't be static.
         // phpcs:ignore
         Closure::bind(function (): void {
             include \dirname(__DIR__, 2) . '/src/views/setting/nav.php';
         }, $api, WpSettingsApi::class)();
+        $html = \trim((string)\ob_get_clean());
 
-        \ob_start();
-        \do_action(ActionHookName::SETTINGS_SETTINGS_SIDEBARS, $api);
-        $html = (string)\ob_get_clean();
-
-        $list_end = \strpos($html, '</ul>');
-        $this->assertNotFalse($list_end);
-        $this->assertSame(self::SECTION_COUNT, \substr_count(\substr($html, 0, $list_end), '<li>'));
-        $this->assertSame(0, \substr_count(\substr($html, $list_end), '<li>'));
-        $this->assertGreaterThan($list_end, \strpos($html, self::SIDEBAR_BOX));
+        $this->assertStringStartsWith('<ul class="Dwnload_WP_Settings_Api__menu">', $html);
+        $this->assertStringEndsWith('</ul>', $html);
+        $this->assertSame(self::SECTION_COUNT, \substr_count($html, '<li>'));
+        $this->assertFalse(\has_action(ActionHookName::SETTINGS_SETTINGS_SIDEBARS));
     }
 }
