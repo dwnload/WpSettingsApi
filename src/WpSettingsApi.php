@@ -71,7 +71,7 @@ class WpSettingsApi extends AbstractHookProvider
     public const string HOOK_INIT = self::ACTION_PREFIX . 'init';
     public const string HOOK_INIT_SLUG__S = self::HOOK_INIT . '-%s';
     public const int HOOK_PRIORITY = 999;
-    public const string VERSION = '4.3.1';
+    public const string VERSION = '4.4.0';
     public const string CAPABILITY = 'manage_options';
     public const string NETWORK_CAPABILITY = 'manage_network_options';
     public const string NETWORK_PARENT_SLUG = 'settings.php';
