@@ -63,14 +63,20 @@ title="WP Settings API version &ldquo;%s&rdquo;" target="_blank">dwnload</a></st
             </div>
         </div><!-- #Dwnload_WP_Settings_Api__sticky -->
 
-        <div class="Dwnload_WP_Settings_Api__sidebar">
+        <div class="Dwnload_WP_Settings_Api__sidebar Dwnload_WP_Settings_Api__sidebar--menu">
             <?php include __DIR__ . '/setting/nav.php'; ?>
-            <?php do_action(ActionHookName::SETTINGS_SETTINGS_SIDEBARS, $this); ?>
-        </div><!-- .Dwnload_WP_Settings_Api__sidebar -->
+        </div><!-- .Dwnload_WP_Settings_Api__sidebar--menu -->
 
         <div class="Dwnload_WP_Settings_Api__body">
             <?php include __DIR__ . '/setting/form.php'; ?>
         </div><!-- .Dwnload_WP_Settings_Api__body -->
+
+        <?php
+        // After the settings, so small screens show the form first. Wide screens place it under the menu (CSS grid).
+        ?>
+        <div class="Dwnload_WP_Settings_Api__sidebar Dwnload_WP_Settings_Api__sidebar--boxes">
+            <?php do_action(ActionHookName::SETTINGS_SETTINGS_SIDEBARS, $this); ?>
+        </div><!-- .Dwnload_WP_Settings_Api__sidebar--boxes -->
 
     </div><!-- .Dwnload_WP_Settings_Api__container -->
 </div><!-- .wrap -->

@@ -20,8 +20,11 @@
         "header header"
         "notices notices"
         "sticky sticky"
+        "menu body"
         "sidebar body";
     grid-template-columns: calc(var(--dwnload-gutter) + var(--dwnload-sidebar-width)) minmax(0, 1fr);
+    /* The last row takes the form's height, so the boxes stay right under the menu. */
+    grid-template-rows: repeat(4, auto) 1fr;
     margin: 0 0 0 -20px;
     padding-bottom: calc(var(--dwnload-space) * 3);
 }
@@ -158,6 +161,14 @@ div.notice:not(.Dwnload_WP_Settings_Api__notices > div.notice):not(.Dwnload_WP_S
     margin-left: var(--dwnload-gutter);
     margin-top: calc(var(--dwnload-space) * 1.5);
     min-width: 0;
+}
+
+.Dwnload_WP_Settings_Api__sidebar--menu {
+    grid-area: menu;
+}
+
+.Dwnload_WP_Settings_Api__sidebar--boxes {
+    margin-top: 0;
 }
 
 .Dwnload_WP_Settings_Api__sidebar .postbox {
@@ -467,9 +478,11 @@ div.notice:not(.Dwnload_WP_Settings_Api__notices > div.notice):not(.Dwnload_WP_S
             "header"
             "notices"
             "sticky"
-            "sidebar"
-            "body";
+            "menu"
+            "body"
+            "sidebar";
         grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
         margin-left: -10px;
     }
 
