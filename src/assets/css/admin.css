@@ -8,7 +8,9 @@
     --dwnload-border: #e0e0e0;
     --dwnload-card-bg: #fff;
     --dwnload-radius: 8px;
-    --dwnload-sidebar-width: 220px;
+    --dwnload-gutter: calc(var(--dwnload-space) * 1.5 + 20px);
+    /* The boxes' own width (the gutter is added to the column): 176px up to 1000px windows, 260px from 1300px. */
+    --dwnload-sidebar-width: clamp(176px, 28vw - 104px, 260px);
     --dwnload-space: 16px;
     --dwnload-text-secondary: #757575;
 
@@ -19,7 +21,7 @@
         "notices notices"
         "sticky sticky"
         "sidebar body";
-    grid-template-columns: var(--dwnload-sidebar-width) minmax(0, 1fr);
+    grid-template-columns: calc(var(--dwnload-gutter) + var(--dwnload-sidebar-width)) minmax(0, 1fr);
     margin: 0 0 0 -20px;
     padding-bottom: calc(var(--dwnload-space) * 3);
 }
@@ -153,7 +155,7 @@ div.notice:not(.Dwnload_WP_Settings_Api__notices > div.notice):not(.Dwnload_WP_S
 .Dwnload_WP_Settings_Api__sidebar {
     align-self: start;
     grid-area: sidebar;
-    margin-left: calc(var(--dwnload-space) * 1.5 + 20px);
+    margin-left: var(--dwnload-gutter);
     margin-top: calc(var(--dwnload-space) * 1.5);
     min-width: 0;
 }
@@ -165,6 +167,37 @@ div.notice:not(.Dwnload_WP_Settings_Api__notices > div.notice):not(.Dwnload_WP_S
     margin: var(--dwnload-space) 0 0;
     min-width: 0;
     overflow: hidden;
+}
+
+/* Core pads postboxes 12px; give the text more room as the sidebar gets wider. */
+.Dwnload_WP_Settings_Api__sidebar .postbox {
+    --dwnload-box-padding: clamp(12px, 1.2vw, 16px);
+}
+
+.Dwnload_WP_Settings_Api__sidebar .postbox > :is(h2, h3) {
+    border-bottom: 0;
+    font-size: 14px;
+    margin: 0;
+    padding: var(--dwnload-box-padding) var(--dwnload-box-padding) 0;
+}
+
+.Dwnload_WP_Settings_Api__sidebar .postbox .inside {
+    line-height: 1.5;
+    margin: 0;
+    padding: 12px var(--dwnload-box-padding) var(--dwnload-box-padding);
+}
+
+.Dwnload_WP_Settings_Api__sidebar .postbox .inside > :last-child {
+    margin-bottom: 0;
+}
+
+.Dwnload_WP_Settings_Api__sidebar .postbox .inside li {
+    list-style: none;
+    margin-bottom: 8px;
+}
+
+.Dwnload_WP_Settings_Api__sidebar .postbox .inside small {
+    font-size: 12px;
 }
 
 /******* SIDEBAR MENU ************/
