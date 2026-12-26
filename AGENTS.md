@@ -25,7 +25,7 @@ versions, can be loaded in one request** (see [Mixed copies](#mixed-copies-of-th
 | `src/Api/Options.php` | Reading values: `getOption()`, `getNetworkOption()`, `getRepeaterRows()`, `getSecret()`, `getObfuscatedOption()`, `obfuscate()`. |
 | `src/Api/Sanitize.php` | Sanitize callbacks: obfuscated, secret, repeater, and `sanitizeType()` for every other field type. |
 | `src/Api/Repeater.php` | Repeater sub-field types, row sanitizing and masking. |
-| `src/Api/SecretsApi.php` | Wrapper around the WordPress 7.2 Secrets API (gated with `function_exists`). |
+| `src/Api/SecretsApi.php` | Wrapper around WordPress' Secrets API, which no release has yet (gated with `function_exists`). |
 | `src/Api/AssetIntegrity.php` | SRI hashes for CDN assets. |
 | `src/Settings/FieldTypes.php` | One render method per field type. |
 | `src/Settings/SectionManager.php`, `FieldManager.php` | Static registries of sections (per menu slug) and fields (per section ID). |
@@ -55,8 +55,8 @@ versions, can be loaded in one request** (see [Mixed copies](#mixed-copies-of-th
 - **Network (multisite) pages**: `PluginSettings::NETWORK => true` registers the page under Network Admin → Settings,
   stores sections with `*_site_option()`, saves through `network_admin_edit_<action>`, and reads network-only
   (`Options::getNetworkOption()`). Capability `manage_network_options`.
-- **Secret fields** (`secret`): stored with the WordPress 7.2 Secrets API when available (the option keeps a marker);
-  otherwise they fall back to an obfuscated option value. Filters: `use_secrets_api`, `secret_name`.
+- **Secret fields** (`secret`): stored with WordPress' Secrets API when available, which no release has yet (the option
+  keeps a marker); otherwise they fall back to an obfuscated option value. Filters: `use_secrets_api`, `secret_name`.
 - **Repeater fields** (`repeater` + `SettingField::setFields([...])`): rows stored as `section[field][n][sub_field]`,
   sub-field types in `Repeater::SUPPORTED_TYPES`, add/remove/move up-down/collapse in `admin.js`, rows titled by their
   first text value. Rows keep their rendered index in input names (moving rows doesn't renumber them); added rows

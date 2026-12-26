@@ -94,7 +94,7 @@ $license = Options::getNetworkOption('license', 'my_plugin_network');
   receives the `PluginSettings`).
 - On a single site, a network page behaves like a regular site page (network options *are* options there).
 
-#### Secret fields (WordPress 7.2+ Secrets API)
+#### Secret fields
 
 Use `FieldTypes::FIELD_TYPE_SECRET` (`'secret'`) for API keys and other credentials:
 
@@ -109,13 +109,17 @@ $field_manager->addField(new SettingField([
 $api_key = Options::getSecret('api_key', $section_id); // ?string
 ```
 
-- **WordPress 7.2+** (`wp_set_secret()` exists): the value is encrypted with the
+**No WordPress release has the Secrets API yet**, so for now the value is masked in the browser but stored as plain text
+in the option. The API was removed from 7.2 before its release, and is tracked in
+[#66187](https://core.trac.wordpress.org/ticket/66187). Secret fields start using it once its functions exist.
+
+- **With the Secrets API** (`wp_set_secret()` exists): the value is encrypted with the
   [Secrets API](https://make.wordpress.org/core/2026/08/25/proposal-a-secrets-api-for-wordpress-7-2/) under the name
   `{section_id}/{field_id}`, and the option only stores a `wp-secret:` placeholder. The value is never sent back to
   the browser; a blank submission keeps it, and a "Delete" checkbox removes it. Saving requires the `manage_secrets`
   capability and a `WP_SECRETS_KEY` in `wp-config.php`. If core returns an error, nothing is saved and the error is
   shown. A plaintext value saved before the upgrade is moved into the Secrets API on the next save.
-- **Older WordPress**: it behaves like an obfuscated password field stored in the option.
+- **Without it**: it behaves like an obfuscated password field stored in the option.
 - Filters: `dwnload/wp_settings_api/use_secrets_api` (bool) and `dwnload/wp_settings_api/secret_name` (string).
 - On a **network settings page**, secret fields always use the obfuscated network option fallback: core's network
   secrets use separate functions and the `manage_network_secrets` capability, which aren't supported yet.
