@@ -191,6 +191,8 @@ class WpSettingsApi extends AbstractHookProvider
 
     /**
      * Add a custom action for the current WpSettingsApi based on the instance menu slug.
+     * Every instance listens to HOOK_INIT, so skip the ones that other plugins' instances fire: their managers would
+     * add this plugin's sections to the other plugin's page.
      * @param SectionManager $section_manager Instance of the SectionManager object.
      * @param FieldManager $field_manager Instance of the FieldManager object.
      * @param self $wp_settings_api
@@ -200,6 +202,10 @@ class WpSettingsApi extends AbstractHookProvider
         FieldManager $field_manager,
         self $wp_settings_api
     ): void {
+        if ($wp_settings_api !== $this) {
+            return;
+        }
+
         do_action(
             sprintf(self::HOOK_INIT_SLUG__S, $this->getPluginInfo()->getMenuSlug()),
             $section_manager,

@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+# UNRELEASED
+
+- The `init-<menu_slug>` action (`WpSettingsApi::HOOK_INIT_SLUG__S`) only fires for its own plugin's instance. With several plugins on a site it also fired for the others, which added its sections to their settings pages, and its fields more than once.
+
 ## 4.4.0 - 2026-12-21
 
 - On small screens, sidebar boxes come after the settings form instead of between the tabs and the form. The `settings_sidebars` hook now runs after the form in the markup, and the section menu is no longer printed through it.

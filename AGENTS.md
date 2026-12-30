@@ -83,6 +83,9 @@ Actions: `init`, `init-<menu_slug>`, `settings_page_loaded`, `before_sanitize_op
 `form_top`, `form_bottom`, `after_settings_sections_form`, `settings_sidebars`, `sticky_admin_notice`,
 `before_submit_button` (constants in `ActionHookName`).
 
+`init` fires once per plugin's instance, for all listeners: check `isCurrentMenuSlug()` on the third argument.
+`init-<menu_slug>` only fires for its own instance, but in copies up to 4.4.0 it also fired for the others.
+
 Filters: `options_page_slug` (`WpSettingsApi::FILTER_OPTIONS_PAGE_SLUG`; only the admin page URL changes, sections
 and hook names stay on the menu slug), `capability`, `admin_scripts`, `admin_styles`, `localize_script`,
 `use_local_scripts`, `scripts_version`, `asset_integrity`, `load_color_picker`, `load_media`, `use_secrets_api`,
