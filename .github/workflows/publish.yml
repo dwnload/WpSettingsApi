@@ -1,0 +1,52 @@
+name: Publish
+
+# Publishes a GitHub release, and its tag, when a release branch such as release/4.4.2 is merged. Pushing a version's tag,
+# such as v4.4.2, does the same. For a release that's published by hand, it only checks the version. There's no zip: the
+# package is installed with Composer.
+on:
+  pull_request:
+    types: [ closed ]
+    branches: [ develop ]
+  push:
+    tags: [ 'v[0-9]+.[0-9]+.[0-9]+*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Publish the release
+    # For pull requests, only merged release branches of this repository.
+    if: >-
+      github.event_name == 'push' || (
+        github.event.pull_request.merged &&
+        startsWith(github.head_ref, 'release/') &&
+        github.event.pull_request.head.repo.full_name == github.repository
+      )
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+
+      # The admin CSS and JS load from the jsDelivr tag in this constant, so a wrong one breaks the settings pages.
+      - name: Check that WpSettingsApi::VERSION is the release's version
+        env:
+          RELEASE: ${{ github.event_name == 'push' && github.ref_name || github.head_ref }}
+        run: |
+          version=${RELEASE##*/}
+          version=${version#v}
+          constant=$(sed -nE "s/.*const string VERSION = '([^']+)'.*/\1/p" src/WpSettingsApi.php)
+          if [ "$constant" != "$version" ]; then
+            echo "::error file=src/WpSettingsApi.php::The release is ${version}, but VERSION is ${constant:-missing}."
+            exit 1
+          fi
+
+      - name: Publish the release
+        uses: thefrosty/wp-utilities-dev/actions/create-release@main
+        with:
+          # It checks a plugin's header, which this package doesn't have. The step above checks the version.
+          check-version: 'false'
+          tag-prefix: v
+          version: ${{ github.event_name == 'push' && github.ref_name || '' }}

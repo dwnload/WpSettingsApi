@@ -148,6 +148,15 @@ PHPCS on PHP 8.4 and 8.5, ESLint, and PHPUnit on PHP 8.4 against the latest Word
   the top) are resolved by keeping both sides.
 - The maintainer reviews and merges; agents open PRs and don't merge them.
 
+## Releases
+
+1. In a branch named `release/<version>`, such as `release/4.4.2`, set `WpSettingsApi::VERSION`, date the CHANGELOG and
+   add the PRs to the work log below.
+2. Merge it. `.github/workflows/publish.yml` tags `v<version>` and publishes the GitHub release with GitHub's notes.
+   Pushing the tag does the same. It fails when `VERSION` isn't the release's version.
+
+A version with letters, such as `4.5.0-RC1`, is a pre-release.
+
 ## Work log (4.x)
 
 What was done, in order, so the reasoning behind the code is easy to find (PR numbers on GitHub):
