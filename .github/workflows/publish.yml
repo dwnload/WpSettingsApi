@@ -1,8 +1,8 @@
 name: Publish
 
-# Publishes a GitHub release, and its tag, when a release branch such as release/4.4.2 is merged. Pushing a version's tag,
-# such as v4.4.2, does the same. For a release that's published by hand, it only checks the version. There's no zip: the
-# package is installed with Composer.
+# Publishes a GitHub release, and its tag, when a release branch such as release/4.4.2 is merged, and updates the download
+# on the store. Pushing a version's tag, such as v4.4.2, does the same. A release that's published by hand pushes its tag
+# too, so then this only updates the store. There's no zip: the package is installed with Composer.
 on:
   pull_request:
     types: [ closed ]
@@ -44,9 +44,24 @@ jobs:
           fi
 
       - name: Publish the release
+        id: release
         uses: thefrosty/wp-utilities-dev/actions/create-release@main
         with:
           # It checks a plugin's header, which this package doesn't have. The step above checks the version.
           check-version: 'false'
           tag-prefix: v
           version: ${{ github.event_name == 'push' && github.ref_name || '' }}
+
+      # The store gets the version, the date and the changelog, but no pre-releases.
+      - name: Update the download on the store
+        if: steps.release.outputs.prerelease == 'false'
+        uses: thefrosty/wp-utilities-dev/actions/edd-release@main
+        with:
+          store-url: https://frosty.media
+          download-id: '247507'
+          username: ${{ secrets.EDD_STORE_USER }}
+          application-password: ${{ secrets.EDD_STORE_APPLICATION_PASSWORD }}
+          file-mode: none
+          # They're read from a plugin's header, which this package doesn't have.
+          requirements: 'false'
+          tag: ${{ steps.release.outputs.tag }}

@@ -154,8 +154,10 @@ PHPCS on PHP 8.4 and 8.5, ESLint, and PHPUnit on PHP 8.4 against the latest Word
    add the PRs to the work log below.
 2. Merge it. `.github/workflows/publish.yml` tags `v<version>` and publishes the GitHub release with GitHub's notes.
    Pushing the tag does the same. It fails when `VERSION` isn't the release's version.
+3. It then updates the download on the store (with the `EDD_STORE_USER` and `EDD_STORE_APPLICATION_PASSWORD` secrets).
+   If only that step fails, fix the cause and run the job again: the release isn't made twice.
 
-A version with letters, such as `4.5.0-RC1`, is a pre-release.
+A version with letters, such as `4.5.0-RC1`, is a pre-release, which the store doesn't get.
 
 ## Work log (4.x)
 
