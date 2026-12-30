@@ -179,6 +179,9 @@ What was done, in order, so the reasoning behind the code is easy to find (PR nu
 | #180 | `data-wp-settings-api-*` attributes naming the plugin and package copy on script/style tags. |
 | #182 | Remove button on file/image fields; previews follow the field's value. |
 | #183, #184 | Wider sidebar boxes; on small screens they come after the form. |
+| #187, #188 | Unused script and duplicate requirement removed; agent docs left out of the package. |
+| #189 | Docs: no WordPress release has the Secrets API yet. |
+| #190 | `init-<menu_slug>` only fires for its own instance. |
 
 ### Open items
 

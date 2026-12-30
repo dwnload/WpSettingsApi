@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-# UNRELEASED
+## 4.4.1 - 2026-12-30
 
 - The `init-<menu_slug>` action (`WpSettingsApi::HOOK_INIT_SLUG__S`) only fires for its own plugin's instance. With several plugins on a site it also fired for the others, which added its sections to their settings pages, and its fields more than once.
 
